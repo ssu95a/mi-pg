@@ -14,7 +14,7 @@ CREATE OR REPLACE PACKAGE mi_0600_api
          Пакет для ведения логики MI-edo
          Модуль: ЭДО с ФНС
       */
-      c_Version CONSTANT VARCHAR(100) := '$id: {1.0.2} {12.11.2026} Sulimoff$';
+      c_Version CONSTANT VARCHAR(100) := '$id: {1.1.0} {16.12.2026} Sulimoff$';
 
       RET_OK      CONSTANT INTEGER := 0;
       RET_FAIL    CONSTANT INTEGER := -1;
@@ -41,6 +41,26 @@ CREATE OR REPLACE PACKAGE mi_0600_api
       #package
    BEGIN
       RETURN c_Version;
+   END;
+   $$
+
+   /* Ищет только завершённую регистрацию входящего архива по ключу доставки. */
+   CREATE PROCEDURE find_incoming_request(
+      IN  p_inf_id        numeric,
+      IN  p_delivery_uuid uuid,
+      OUT p_req_id        numeric,
+      OUT p_itm_id        numeric
+   ) AS $$
+      #package
+      #private
+   BEGIN
+      SELECT r.req_id, a.itm_id
+        INTO p_req_id, p_itm_id
+        FROM xxi.mi_req r
+        JOIN xxi.mi_0600 a ON a.req_id = r.req_id
+       WHERE r.inf_id = p_inf_id
+         AND r.inf_id IN (602, 604, 612)
+         AND coalesce(r.original_request_uuid, r.message_uuid) = p_delivery_uuid;
    END;
    $$
 
@@ -74,6 +94,7 @@ CREATE OR REPLACE PACKAGE mi_0600_api
       l_existing_req_id numeric;
       l_existing_itm_id numeric;
 
+      l_delivery_uuid uuid;
       l_item_external_uuid uuid;
 
    BEGIN
@@ -157,27 +178,13 @@ CREATE OR REPLACE PACKAGE mi_0600_api
 
             END IF;
 
-         ELSIF p_inf_id IN (602, 604, 612) THEN
-            -- original_request_uuid
-            IF p_original_request_uuid IS NOT NULL THEN
-               SELECT h.req_id, h.itm_id
-                 INTO l_existing_req_id, l_existing_itm_id
-                 FROM xxi.mi_req r
-                 LEFT JOIN xxi.mi_0600 h ON h.req_id = r.req_id
-                WHERE r.original_request_uuid = p_original_request_uuid
-                LIMIT 1;
-
-               IF FOUND THEN
-                  p_req_id   := l_existing_req_id;
-                  p_itm_id   := l_existing_itm_id;
+         ELSE
+            l_delivery_uuid := coalesce(p_original_request_uuid, p_message_uuid);
+            IF l_delivery_uuid IS NOT NULL THEN
+               CALL mi_0600_api.find_incoming_request(p_inf_id, l_delivery_uuid, p_req_id, p_itm_id);
+               IF p_itm_id IS NOT NULL THEN
                   p_ret_code := RET_EXISTS;
-                  p_ret_info := 'Дубликат original_request_uuid: уже существует req_id=' || l_existing_req_id;
-
-                  CALL mi_logger.info(
-                     p_logger_name   => c_Logger,
-                     p_message_text  => p_ret_info,
-                     p_inf_id        => p_inf_id
-                  );
+                  p_ret_info := 'MI_0600_REQUEST_EXISTS: Incoming request already exists';
                   RETURN;
                END IF;
             END IF;
@@ -256,8 +263,17 @@ CREATE OR REPLACE PACKAGE mi_0600_api
 
       EXCEPTION
          WHEN OTHERS THEN
-
             p_ret_info := SQLERRM;
+
+            IF SQLSTATE = '23505' AND l_delivery_uuid IS NOT NULL THEN
+               -- Блок EXCEPTION уже откатил запись проигравшей доставки.
+               CALL mi_0600_api.find_incoming_request(p_inf_id, l_delivery_uuid, p_req_id, p_itm_id);
+               IF p_itm_id IS NOT NULL THEN
+                  p_ret_code := RET_EXISTS;
+                  p_ret_info := 'MI_0600_REQUEST_EXISTS: Incoming request already exists';
+                  RETURN;
+               END IF;
+            END IF;
 
             CALL mi_logger.error (
                p_logger_name   => c_Logger,
