@@ -1,7 +1,7 @@
 CREATE TABLE IF NOT EXISTS xxi.mi_lic (
    lic_id        integer NOT NULL,
    lic_kind      char(1) NOT NULL,
-   au_session_id numeric(38) NOT NULL DEFAULT xxi.mi_lic_audit_session_id(),
+   au_session_id numeric(38) NOT NULL DEFAULT sys_context('USERENV', 'SESSIONID')::numeric,
    created_at    timestamptz NOT NULL DEFAULT clock_timestamp(),
    CONSTRAINT pk_mi_lic PRIMARY KEY (lic_id) USING INDEX TABLESPACE indexes,
    CONSTRAINT fk_mi_lic__ssc FOREIGN KEY (lic_id)
