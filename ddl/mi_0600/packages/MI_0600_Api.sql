@@ -1128,6 +1128,56 @@ CREATE OR REPLACE PACKAGE mi_0600_api
    END;
    $$
 
+   -- Выдаёт один входящий ZIP. Транзакцией управляет вызывающая сторона.
+   CREATE PROCEDURE take_Zip (
+      OUT p_itm_id    numeric,
+      OUT p_inf_id    numeric,
+      OUT p_czip_name varchar,
+      OUT p_bzip_data bytea
+   ) AS $$
+   BEGIN
+      WITH next_zip AS (
+         SELECT a.itm_id, r.inf_id
+           FROM xxi.mi_0600 a
+           JOIN xxi.mi_req r ON r.req_id = a.req_id
+          WHERE r.inf_id IN (602, 604, 612)
+            AND a.taken_at IS NULL
+            AND octet_length(a.bzip_data) > 0
+          ORDER BY a.created_at, a.itm_id
+          LIMIT 1
+          FOR UPDATE OF a SKIP LOCKED
+      )
+      UPDATE xxi.mi_0600 a
+         SET taken_at = clock_timestamp()
+        FROM next_zip n
+       WHERE a.itm_id = n.itm_id
+      RETURNING a.itm_id, n.inf_id, a.czip_name, a.bzip_data
+           INTO p_itm_id, p_inf_id, p_czip_name, p_bzip_data;
+   END;
+   $$
+
+   -- Подтверждает успешную обработку ZIP в транзакции take_Zip.
+   CREATE PROCEDURE complete_Zip (
+      IN  p_itm_id       numeric,
+      OUT p_processed_at timestamptz
+   ) AS $$
+   BEGIN
+      UPDATE xxi.mi_0600 a
+         SET processed_at = clock_timestamp()
+       WHERE a.itm_id = p_itm_id
+         AND a.taken_at IS NOT NULL
+         AND a.processed_at IS NULL
+      RETURNING a.processed_at INTO p_processed_at;
+
+      IF NOT FOUND THEN
+         SELECT a.processed_at
+           INTO p_processed_at
+           FROM xxi.mi_0600 a
+          WHERE a.itm_id = p_itm_id;
+      END IF;
+   END;
+   $$
+
    -- Установка dsend_stamp
    CREATE PROCEDURE on_request_sent(p_req_id numeric) AS $$
    BEGIN
