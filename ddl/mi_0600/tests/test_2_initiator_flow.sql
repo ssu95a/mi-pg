@@ -1,105 +1,93 @@
+\set ON_ERROR_STOP on
 BEGIN;
 DO $$
 DECLARE
-   l_req_id1   numeric;
-   l_itm_id1   numeric;
-   l_rc1       int;
-   l_ri1       varchar;
-   l_req_id2   numeric;
-   l_itm_id2   numeric;
-   l_rc2       int;
-   l_ri2       varchar;
-   l_req_uuid  uuid;
-   l_itm_uuid  uuid;
-   l_before_f  int;
-   l_after_f   int;
-   l_dsend     timestamptz;
-   l_file_date date;
-   l_status    numeric;
+   l_zip_name  varchar := 'SMOKE_601_' || gen_random_uuid()::text || '.zip';
+   l_file_name varchar := l_zip_name || '.xml';
+   l_zip       bytea := decode('504b0304140000000800', 'hex');
+   l_req_id    numeric;
+   l_itm_id    numeric;
+   l_ret_code  integer;
+   l_ret_info  varchar;
+   l_dup_req_id numeric;
+   l_dup_itm_id numeric;
+   l_constraint text;
+   l_count     bigint;
+   l_stamp     timestamptz;
 BEGIN
-   RAISE NOTICE '============ Тест 2: initiator 601 ============';
-
-   SELECT count(*) INTO l_before_f FROM xxi.mi_0600_f;
-
-   -- Создание первого запроса
    CALL mi_0600_api.create_request(
       p_inf_id           => 601,
-      p_czip_name        => 'test_601_v1.zip',
-      p_bzip_data        => decode('504b0304140000000800', 'hex'),
-      p_izip_size        => 10,
-      p_izip_files_count => 2,
-      p_file_names       => ARRAY['file1.xml', 'file2.xml'],
-      p_req_id           => l_req_id1,
-      p_itm_id           => l_itm_id1,
-      p_ret_code         => l_rc1,
-      p_ret_info         => l_ri1
+      p_czip_name        => l_zip_name,
+      p_bzip_data        => l_zip,
+      p_izip_size        => NULL,
+      p_izip_files_count => NULL,
+      p_file_names       => ARRAY[' ' || l_file_name || ' ', 'file2.xml', l_file_name],
+      p_req_id           => l_req_id,
+      p_itm_id           => l_itm_id,
+      p_ret_code         => l_ret_code,
+      p_ret_info         => l_ret_info
    );
-   RAISE NOTICE 'create #1: rc=%, req_id=%, itm_id=%, info=%',
-                l_rc1, l_req_id1, l_itm_id1, l_ri1;
-
-   IF l_rc1 <> 0 OR l_req_id1 IS NULL OR l_itm_id1 IS NULL THEN
-      RAISE NOTICE '!!! ОШИБКА: первое создание не удалось';
-      RETURN;
+   IF l_ret_code IS DISTINCT FROM 0 OR l_req_id IS NULL OR l_itm_id IS NULL THEN
+      RAISE EXCEPTION 'Не удалось создать исходящий ZIP: %', l_ret_info;
    END IF;
 
-   -- Проверка UUID (для инициатора external_uuid элемента = external_uuid запроса)
-   SELECT r.external_uuid, h.external_uuid
-     INTO l_req_uuid, l_itm_uuid
-     FROM xxi.mi_req r JOIN xxi.mi_0600 h ON h.req_id = r.req_id
-    WHERE r.req_id = l_req_id1;
+   SELECT count(*) INTO l_count FROM xxi.mi_0600_f WHERE itm_id = l_itm_id;
+   IF l_count <> 2
+      OR NOT EXISTS (SELECT 1 FROM xxi.mi_0600_f WHERE itm_id = l_itm_id AND czip_file_name = l_file_name)
+   THEN
+      RAISE EXCEPTION 'Ожидались два уникальных имени файлов без крайних пробелов';
+   END IF;
 
-   RAISE NOTICE 'UUID: req=%, item=%, совпадают=%, (ожидание: совпадают=t для инициатора)',
-                l_req_uuid, l_itm_uuid, (l_req_uuid = l_itm_uuid);
+   BEGIN
+      CALL mi_0600_api.create_request(
+         601, ' ' || l_zip_name || ' ', decode('00', 'hex'), 1, 1, ARRAY['new_file.xml'],
+         l_dup_req_id, l_dup_itm_id, l_ret_code, l_ret_info
+      );
+      RAISE EXCEPTION 'Повтор имени архива должен завершиться конфликтом';
+   EXCEPTION
+      WHEN unique_violation THEN
+         IF SQLERRM NOT LIKE 'MI_0600_DUPLICATE_ARCHIVE:%' THEN
+            RAISE;
+         END IF;
+   END;
 
-   SELECT count(*) INTO l_after_f FROM xxi.mi_0600_f;
-   RAISE NOTICE 'mi_0600_f: было=%, стало=% (ожидание прирост 2)', l_before_f, l_after_f;
+   IF NOT EXISTS (
+      SELECT 1 FROM xxi.mi_0600
+       WHERE req_id = l_req_id AND itm_id = l_itm_id AND czip_name = l_zip_name
+         AND bzip_data = l_zip AND izip_size = octet_length(l_zip) AND izip_files_count = 3
+   ) OR EXISTS (
+      SELECT 1 FROM xxi.mi_0600_f WHERE itm_id = l_itm_id AND czip_file_name = 'new_file.xml'
+   ) THEN
+      RAISE EXCEPTION 'Конфликт имени изменил архив или метаданные';
+   END IF;
 
-   -- Дубликат по czip_name
-   CALL mi_0600_api.create_request(
-      p_inf_id           => 601,
-      p_czip_name        => 'test_601_v1.zip',
-      p_bzip_data        => decode('504b0304140000000800FFFFFFFF', 'hex'),
-      p_izip_size        => 14,
-      p_izip_files_count => 1,
-      p_file_names       => ARRAY['new_file.xml'],
-      p_req_id           => l_req_id2,
-      p_itm_id           => l_itm_id2,
-      p_ret_code         => l_rc2,
-      p_ret_info         => l_ri2
-   );
-   RAISE NOTICE 'create #2 (дубликат): rc=%, req_id=%, itm_id=%, info=%',
-                l_rc2, l_req_id2, l_itm_id2, l_ri2;
-   RAISE NOTICE 'Вернул тот же req_id (ожидание t): %, тот же itm_id: %',
-                (l_req_id2 = l_req_id1), (l_itm_id2 = l_itm_id1);
+   -- Проверяем ограничение непосредственно, независимо от предварительного поиска в API.
+   BEGIN
+      l_dup_req_id := mi_request_api.create_request(601);
+      INSERT INTO xxi.mi_0600 (itm_id, external_uuid, req_id, czip_name, bzip_data, izip_size, izip_files_count)
+      VALUES (mi_request_api.next_itm_id(), gen_random_uuid(), l_dup_req_id, l_zip_name, l_zip, octet_length(l_zip), 1);
+      RAISE EXCEPTION 'Ожидается уникальный индекс по имени архива';
+   EXCEPTION
+      WHEN unique_violation THEN
+         GET STACKED DIAGNOSTICS l_constraint = CONSTRAINT_NAME;
+         IF l_constraint IS DISTINCT FROM 'ux_mi_0600__czip_name' THEN
+            RAISE;
+         END IF;
+   END;
 
-   -- Проверка обновления bzip_data и файлов после дубликата
-   PERFORM 1 FROM xxi.mi_0600 WHERE itm_id = l_itm_id1
-      AND bzip_data = decode('504b0304140000000800FFFFFFFF', 'hex')
-      AND izip_size = 14
-      AND izip_files_count = 1;
-   RAISE NOTICE 'bzip_data/meta обновлены: %', FOUND;
+   UPDATE xxi.mi_req SET status_cd = 3 WHERE req_id = l_req_id;
+   SELECT dsend_stamp INTO l_stamp FROM xxi.mi_0600 WHERE itm_id = l_itm_id;
+   IF l_stamp IS NULL THEN
+      RAISE EXCEPTION 'Не установлена метка DSEND_STAMP при переходе NEW -> SENT';
+   END IF;
 
-   PERFORM 1 FROM xxi.mi_0600_f WHERE itm_id = l_itm_id1 AND czip_file_name = 'new_file.xml';
-   RAISE NOTICE 'новый файл присутствует: %', FOUND;
-
-   PERFORM 1 FROM xxi.mi_0600_f WHERE itm_id = l_itm_id1 AND czip_file_name = 'file1.xml';
-   RAISE NOTICE 'старый файл УДАЛЁН: % (ожидание t)', NOT FOUND;
-
-   -- Триггер dsend_stamp: переход 0 -> 2 -> 3
-   UPDATE xxi.mi_req SET status_cd = 2 WHERE req_id = l_req_id1;
-   UPDATE xxi.mi_req SET status_cd = 3 WHERE req_id = l_req_id1;
-
-   SELECT dsend_stamp INTO l_dsend FROM xxi.mi_0600 WHERE itm_id = l_itm_id1;
-   RAISE NOTICE 'dsend_stamp после 2->3: % (ожидание: не NULL)', coalesce(l_dsend::text, '<NULL>');
-
-   -- get_fns_file_inqueue_date по имени файла
-   l_file_date := mi_0600_api.get_fns_file_inqueue_date('new_file.xml');
-   RAISE NOTICE 'get_fns_file_inqueue_date(''new_file.xml'') = % (ожидание: сегодня)', l_file_date;
-
-   l_file_date := mi_0600_api.get_fns_file_inqueue_date('  NEW_FILE.XML  ');
-   RAISE NOTICE 'с пробелами и в верхнем регистре = % (ожидание: тоже)', l_file_date;
-
-   l_file_date := mi_0600_api.get_fns_file_inqueue_date('non_existent.xml');
-   RAISE NOTICE 'несуществующий файл = % (ожидание: NULL)', coalesce(l_file_date::text, '<NULL>');
-END $$;
+   UPDATE xxi.mi_req SET status_cd = 3 WHERE req_id = l_req_id;
+   IF (SELECT dsend_stamp FROM xxi.mi_0600 WHERE itm_id = l_itm_id) IS DISTINCT FROM l_stamp
+      OR mi_0600_api.get_fns_file_inqueue_date('  ' || upper(l_file_name) || '  ') IS DISTINCT FROM l_stamp::date
+   THEN
+      RAISE EXCEPTION 'Метка SENT изменилась или поиск по имени файла не вернул дату отправки';
+   END IF;
+END;
+$$;
 ROLLBACK;
+\echo MI_0600_INITIATOR_FLOW=PASS

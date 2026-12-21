@@ -35,7 +35,6 @@ CREATE OR REPLACE PACKAGE mi_0600_inbox_api
       l_itm_id       numeric;
       l_ret_code     integer;
       l_ret_info     varchar;
-      l_file_names   varchar[];
       l_error_detail text;
       l_error_hint   text;
    BEGIN
@@ -48,41 +47,38 @@ CREATE OR REPLACE PACKAGE mi_0600_inbox_api
          p_inf_id        => p_inf_id
       );
 
-      IF p_inf_id IS NULL OR p_inf_id NOT IN (602, 604, 612) THEN
-         CALL mi_resultctx.raise_fail('MI_0600_INVALID_INCOMING_INF_ID', 'Expected INF_ID 602, 604 or 612');
+      IF p_inf_id IS NULL THEN
+         CALL mi_resultctx.raise_fail('MI_0600_INVALID_INCOMING_INF_ID', 'p_inf_id must not be NULL');
       END IF;
 
       IF coalesce(p_original_req_uuid, p_message_uuid) IS NULL THEN
          CALL mi_resultctx.raise_fail('MI_0600_DELIVERY_UUID_REQUIRED', 'Delivery UUID is required');
       END IF;
 
-      IF p_izip_size IS NULL OR p_izip_size <= 0
-         OR octet_length(p_bzip_data) IS DISTINCT FROM p_izip_size
-      THEN
-         CALL mi_resultctx.raise_fail('MI_0600_INVALID_ZIP_SIZE', 'ZIP size must match the bytea length');
+      IF p_bzip_data IS NULL OR octet_length(p_bzip_data) = 0 OR p_izip_size IS NULL THEN
+         CALL mi_resultctx.raise_fail('MI_0600_INVALID_ZIP_SIZE', 'ZIP bytes and size are required');
       END IF;
 
-      IF coalesce(cardinality(p_file_names), 0) = 0 OR p_izip_files_count IS NULL
-         OR p_izip_files_count < cardinality(p_file_names)
-      THEN
-         CALL mi_resultctx.raise_fail('MI_0600_INVALID_FILE_LIST', 'ZIP entry count and file names are inconsistent');
+      IF p_izip_files_count IS NULL THEN
+         CALL mi_resultctx.raise_fail('MI_0600_INVALID_FILE_LIST', 'ZIP entry count must not be NULL');
       END IF;
 
-      SELECT array_agg(DISTINCT nullif(btrim(f.file_name), ''))
-        INTO l_file_names
-        FROM unnest(p_file_names) AS f(file_name);
+      IF p_file_names IS NULL THEN
+         CALL mi_resultctx.raise_fail('MI_0600_INVALID_FILE_LIST', 'File name list must not be NULL');
+      END IF;
 
-      IF array_position(l_file_names, NULL) IS NOT NULL THEN
+      IF EXISTS (SELECT 1 FROM unnest(p_file_names) AS f(file_name)
+                  WHERE nullif(btrim(f.file_name), '') IS NULL) THEN
          CALL mi_resultctx.raise_fail('MI_0600_INVALID_FILE_LIST', 'File name must not be blank');
       END IF;
 
       CALL mi_0600_api.create_request(
          p_inf_id                => p_inf_id,
-         p_czip_name             => btrim(p_czip_name),
+         p_czip_name             => p_czip_name,
          p_bzip_data             => p_bzip_data,
          p_izip_size             => p_izip_size,
          p_izip_files_count      => p_izip_files_count,
-         p_file_names            => l_file_names,
+         p_file_names            => p_file_names,
          p_req_id                => l_req_id,
          p_itm_id                => l_itm_id,
          p_ret_code              => l_ret_code,
@@ -100,13 +96,17 @@ CREATE OR REPLACE PACKAGE mi_0600_inbox_api
          );
       END IF;
 
+      IF l_req_id IS NULL OR l_itm_id IS NULL THEN
+         CALL mi_resultctx.raise_fail('MI_0600_INCOMING_ITEM_MISSING', 'Registration did not return REQ_ID and ITM_ID');
+      END IF;
+
       SELECT a.izip_files_count
         INTO p_saved_files_count
         FROM xxi.mi_0600 a
        WHERE a.itm_id = l_itm_id AND a.req_id = l_req_id;
 
-      IF NOT FOUND OR p_saved_files_count IS NULL THEN
-         CALL mi_resultctx.raise_fail('MI_0600_INCOMING_ITEM_MISSING', 'Registration did not return a complete ZIP item');
+      IF NOT FOUND THEN
+         CALL mi_resultctx.raise_fail('MI_0600_INCOMING_ITEM_MISSING', 'Registration did not return a ZIP item');
       END IF;
 
       p_req_id   := l_req_id;

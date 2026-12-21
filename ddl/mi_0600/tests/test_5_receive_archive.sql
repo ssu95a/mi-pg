@@ -1,3 +1,4 @@
+\set ON_ERROR_STOP on
 BEGIN;
 
 DO $$
@@ -102,6 +103,21 @@ BEGIN
       OR EXISTS (SELECT 1 FROM xxi.mi_0600 WHERE czip_name = l_zip_name)
    THEN
       RAISE EXCEPTION 'File metadata failure did not roll back registration: %', l_ret_info;
+   END IF;
+
+   -- Oracle принимает переданные метаданные и пустой, но заданный список имён.
+   l_zip_name := format('SMOKE_602_%s.zip', gen_random_uuid());
+   CALL mi_0600_inbox_api.receive_archive(
+      602, l_zip_name, l_zip, octet_length(l_zip) + 1, 0, ARRAY[]::varchar[],
+      gen_random_uuid(), NULL, l_req_id, l_itm_id, l_saved_count, l_ret_code, l_ret_info
+   );
+   IF l_ret_code IS DISTINCT FROM 0 OR l_saved_count IS DISTINCT FROM 0
+      OR NOT EXISTS (
+         SELECT 1 FROM xxi.mi_0600
+          WHERE itm_id = l_itm_id AND bzip_data = l_zip AND izip_size = octet_length(l_zip) + 1
+      )
+   THEN
+      RAISE EXCEPTION 'Метаданные приёма ZIP расходятся с Oracle: %', l_ret_info;
    END IF;
 
    RAISE NOTICE 'MI_0600_RECEIVE_ARCHIVE_SMOKE=PASS';
