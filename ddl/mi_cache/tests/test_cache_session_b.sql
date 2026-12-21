@@ -17,9 +17,19 @@ BEGIN
       RAISE EXCEPTION 'Глобальная запись недоступна или видна запись другой сессии';
    END IF;
 
+   IF mi_cache_api.get_global_value(l_ns, 'race') IS NOT NULL THEN
+      RAISE EXCEPTION 'Чтение увидело незавершённую запись сессии A';
+   END IF;
+
    CALL mi_cache_api.put_value(l_ns, 'scope', 'b');
    CALL mi_cache_api.invalidate_global_key(l_ns, 'remove_in_b');
    CALL mi_cache_api.put_global_value(l_ns, 'race', 'from-b');
+
+   IF mi_cache_api.get_global_value(l_ns, 'race') IS DISTINCT FROM 'from-b'
+      OR mi_cache_api.get_global_value(l_ns, 'remove_in_b') IS NOT NULL
+   THEN
+      RAISE EXCEPTION 'Чтение не увидело результат upsert или инвалидации до отката вызова';
+   END IF;
 END;
 $$;
 

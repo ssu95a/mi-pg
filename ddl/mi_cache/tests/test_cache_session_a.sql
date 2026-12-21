@@ -16,13 +16,19 @@ DO $$
 DECLARE
    l_ns text := current_setting('mi_cache_test.ns');
 BEGIN
-   IF mi_cache_api.get_global_value(l_ns, 'caller_only') IS NOT NULL THEN
-      RAISE EXCEPTION 'Автономное чтение увидело незавершённую запись вызова';
+   IF mi_cache_api.get_global_value(l_ns, 'caller_only') IS DISTINCT FROM 'uncommitted' THEN
+      RAISE EXCEPTION 'Чтение не увидело собственную незавершённую запись';
    END IF;
 
    CALL mi_cache_api.put_global_value(l_ns, 'scope', 'global');
    CALL mi_cache_api.put_value(l_ns, 'scope', 'a');
    CALL mi_cache_api.put_global_value(l_ns, 'remove_in_b', 'global');
+
+   IF mi_cache_api.get_global_value(l_ns, 'scope') IS DISTINCT FROM 'global'
+      OR mi_cache_api.get_value(l_ns, 'scope') IS DISTINCT FROM 'a'
+   THEN
+      RAISE EXCEPTION 'Чтение не увидело автономную запись до завершения транзакции вызова';
+   END IF;
 END;
 $$;
 
@@ -32,6 +38,10 @@ DO $$
 DECLARE
    l_ns text := current_setting('mi_cache_test.ns');
 BEGIN
+   IF mi_cache_api.get_global_value(l_ns, 'caller_only') IS NOT NULL THEN
+      RAISE EXCEPTION 'Собственная незавершённая запись сохранилась после отката';
+   END IF;
+
    IF mi_cache_api.get_value(l_ns, 'scope') IS DISTINCT FROM 'a'
       OR mi_cache_api.get_global_value(l_ns, 'scope') IS DISTINCT FROM 'global'
    THEN

@@ -102,15 +102,13 @@ CREATE OR REPLACE PACKAGE mi_cache_api
          RETURN NULL;
       END IF;
 
-      BEGIN AUTONOMOUS
-         -- Прочитать содержимое до выхода из автономной транзакции.
-         SELECT CASE WHEN p_as_json THEN c.cache_json::text ELSE c.cache_val || '' END
-           INTO l_value
-           FROM xxi.mi_cache c
-          WHERE c.session_id = p_session_id
-            AND c.cache_ns = p_cache_ns
-            AND c.cache_key = p_cache_key;
-      END;
+      -- Читаем в текущей транзакции.
+      SELECT CASE WHEN p_as_json THEN c.cache_json::text ELSE c.cache_val END
+        INTO l_value
+        FROM xxi.mi_cache c
+       WHERE c.session_id = p_session_id
+         AND c.cache_ns = p_cache_ns
+         AND c.cache_key = p_cache_key;
 
       RETURN l_value;
    END;
