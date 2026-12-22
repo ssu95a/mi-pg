@@ -1,75 +1,94 @@
 CREATE OR REPLACE PACKAGE mi_cache_api
 
-   CREATE FUNCTION __init__() RETURNS void AS $$
+   /** */
+   CREATE FUNCTION __init__() RETURNS void 
+   AS 
+   $init$
    DECLARE
+      c_Pkg_Name       CONSTANT varchar(100) := 'mi_cache_api'; 
       c_version        CONSTANT varchar(100) := '1.0.0';
-      c_logger         CONSTANT varchar(50) := 'mi.cache';
-      c_global_session CONSTANT text := '*';
-   BEGIN
-      NULL;
-   END;
-   $$
+      c_logger         CONSTANT varchar(50 ) := 'mi.cache';
 
-   CREATE FUNCTION get_version() RETURNS varchar AS $$
+      c_global_session CONSTANT text := '*';
+
+   BEGIN
+      raise debug 'Package "%" - % - initialized', c_Pkg_Name, c_Version;
+   END;
+   $init$
+
+
+   /* */
+   CREATE FUNCTION get_version() 
+      RETURNS varchar 
+   AS 
+   $function$
       #package
    BEGIN
       RETURN c_version;
    END;
-   $$
+   $function$
 
-   CREATE FUNCTION current_cache_session() RETURNS text AS $$
+
+   /* */
+   CREATE FUNCTION current_cache_session() 
+      RETURNS text 
+   AS 
+   $function$
       #package
       #private
    DECLARE
-      l_session_id text;
    BEGIN
-      -- Время запуска отличает новый backend с повторно использованным PID.
-      SELECT a.pid::text || ':' || extract(epoch FROM a.backend_start)::text
-        INTO STRICT l_session_id
-        FROM pg_catalog.pg_stat_activity a
-       WHERE a.pid = pg_catalog.pg_backend_pid();
-
-      IF l_session_id IS NULL THEN
-         RAISE EXCEPTION 'Не удалось определить идентификатор сессии кэша';
-      END IF;
-
-      RETURN l_session_id;
+      return SYS_CONTEXT('USERENV','SESSIONID')::text;
    END;
-   $$
+   $function$
 
+
+   /* */
    CREATE PROCEDURE warn_input(
       IN p_action    varchar,
       IN p_reason    text,
       IN p_cache_ns  text,
       IN p_cache_key text DEFAULT NULL
-   ) AS $$
+   ) 
+   AS 
+   $procedure$
       #package
       #private
    BEGIN
-      CALL mi_logger.warn(
+      CALL mi_logger.warn (
          p_logger_name  => c_logger,
          p_action_cd    => p_action,
-         p_message_text => format('%s, ns=%s, key=%s', p_reason,
-                                  coalesce(left(p_cache_ns, 100), '<NULL>'),
-                                  coalesce(left(p_cache_key, 100), '<NULL>'))::varchar
+         p_message_text => format('%s, ns=%s, key=%s', p_reason, coalesce( left(p_cache_ns, 100), '<NULL>' ), coalesce( left(p_cache_key, 100 ), '<NULL>') )::varchar 
       );
    END;
-   $$
+   $procedure$
 
-   CREATE FUNCTION valid_namespace(p_action varchar, p_cache_ns text) RETURNS boolean AS $$
+
+   /* */
+   CREATE FUNCTION valid_namespace(p_action varchar, p_cache_ns text) 
+      RETURNS boolean
+   AS 
+   $function$
       #package
       #private
    BEGIN
+      
       IF nullif(btrim(p_cache_ns), '') IS NULL OR octet_length(p_cache_ns) > 100 THEN
          CALL mi_cache_api.warn_input(p_action, 'Пространство имён должно занимать от 1 до 100 байт', p_cache_ns);
          RETURN false;
       END IF;
-
+      
       RETURN true;
-   END;
-   $$
 
-   CREATE FUNCTION valid_key(p_action varchar, p_cache_ns text, p_cache_key text) RETURNS boolean AS $$
+   END;
+   $function$
+
+
+   /* */
+   CREATE FUNCTION valid_key(p_action varchar, p_cache_ns text, p_cache_key text) 
+      RETURNS boolean 
+   AS 
+   $function$
       #package
       #private
    BEGIN
@@ -84,20 +103,27 @@ CREATE OR REPLACE PACKAGE mi_cache_api
 
       RETURN true;
    END;
-   $$
+   $function$
 
-   CREATE FUNCTION read_entry(
+
+   /* */
+   CREATE FUNCTION read_entry (
       p_session_id text,
       p_cache_ns   text,
       p_cache_key  text,
       p_as_json    boolean
-   ) RETURNS text AS $$
+   )
+   RETURNS 
+      text 
+   AS 
+   $function$
       #package
       #private
    DECLARE
       l_value  text;
       l_action varchar := CASE WHEN p_as_json THEN 'get_json' ELSE 'get_value' END;
    BEGIN
+
       IF NOT mi_cache_api.valid_key(l_action, p_cache_ns, p_cache_key) THEN
          RETURN NULL;
       END IF;
@@ -111,22 +137,28 @@ CREATE OR REPLACE PACKAGE mi_cache_api
          AND c.cache_key = p_cache_key;
 
       RETURN l_value;
-   END;
-   $$
 
+   END;
+   $function$
+
+
+   /* */
    CREATE PROCEDURE store_entry(
       IN p_session_id text,
       IN p_cache_ns   text,
       IN p_cache_key  text,
       IN p_cache_val  text,
       IN p_cache_json text
-   ) AS $$
+   ) 
+   AS 
+   $procedure$
       #package
       #private
    DECLARE
-      l_cache_val text := nullif(p_cache_val, '');
+      l_cache_val text := nullif( p_cache_val, '' );
       l_json      jsonb;
    BEGIN
+
       IF NOT mi_cache_api.valid_key('put', p_cache_ns, p_cache_key) THEN
          RETURN;
       END IF;
@@ -157,22 +189,32 @@ CREATE OR REPLACE PACKAGE mi_cache_api
       END IF;
 
       BEGIN AUTONOMOUS
-         INSERT INTO xxi.mi_cache (session_id, cache_ns, cache_key, cache_val, cache_json)
-         VALUES (p_session_id, p_cache_ns, p_cache_key, l_cache_val, l_json)
-         ON CONFLICT (session_id, cache_ns, cache_key) DO UPDATE
-            SET cache_val = EXCLUDED.cache_val,
-                cache_json = EXCLUDED.cache_json,
-                dt_loaded = clock_timestamp();
-      END;
-   END;
-   $$
 
+         INSERT INTO 
+            xxi.mi_cache (session_id, cache_ns, cache_key, cache_val, cache_json)
+         VALUES
+            (p_session_id, p_cache_ns, p_cache_key, l_cache_val, l_json)
+         ON 
+            CONFLICT (session_id, cache_ns, cache_key) 
+            DO UPDATE
+            SET cache_val  = EXCLUDED.cache_val,
+                cache_json = EXCLUDED.cache_json,
+                dt_loaded  = clock_timestamp();
+      END;
+      
+   END;
+   $procedure$
+
+
+   /* */
    CREATE PROCEDURE delete_entries(
       IN p_session_id text,
       IN p_cache_ns   text,
       IN p_cache_key  text,
       IN p_whole_ns   boolean
-   ) AS $$
+   )
+   AS 
+   $procedure$
       #package
       #private
    BEGIN
@@ -191,8 +233,10 @@ CREATE OR REPLACE PACKAGE mi_cache_api
             AND (p_whole_ns OR c.cache_key = p_cache_key);
       END;
    END;
-   $$
+   $procedure$
 
+
+   /* */
    CREATE FUNCTION get_value(p_cache_ns text, p_cache_key text) RETURNS text AS $$
       #package
    BEGIN

@@ -2,9 +2,16 @@ CREATE OR REPLACE PACKAGE mi_0600_inbox_api
 
    CREATE FUNCTION __init__() RETURNS void AS $$
    DECLARE
-      c_logger CONSTANT varchar(32) := 'mi.0600.inbox';
+
+      c_Pkg_Name  CONSTANT VARCHAR(20) := 'mi_0600_inbox_api';
+      c_Logger    CONSTANT VARCHAR(20) := 'mi.0600';
+
+      RET_OK      CONSTANT INTEGER := 0;
+      RET_FAIL    CONSTANT INTEGER := -1;
+      RET_EXISTS  CONSTANT INTEGER := 4;
+
    BEGIN
-      NULL;
+      RAISE DEBUG 'Package "%" - % - initialized', c_Pkg_Name, c_Version;
    END;
    $$
 
@@ -88,7 +95,7 @@ CREATE OR REPLACE PACKAGE mi_0600_inbox_api
          p_icreate_type          => 0
       );
 
-      IF l_ret_code IS NULL OR l_ret_code NOT IN (mi_0600_api.ret_ok, mi_0600_api.ret_exists) THEN
+      IF l_ret_code IS NULL OR l_ret_code NOT IN ( ret_ok, ret_exists) THEN
          CALL mi_resultctx.raise_fail(
             p_result_code => 'MI_0600_INCOMING_REGISTRATION_FAILED',
             p_result_info => 'Could not register incoming ZIP',
@@ -122,29 +129,38 @@ CREATE OR REPLACE PACKAGE mi_0600_inbox_api
          p_req_id        => p_req_id,
          p_itm_id        => p_itm_id
       );
+
    EXCEPTION
-      WHEN OTHERS THEN
-         GET STACKED DIAGNOSTICS l_error_detail = PG_EXCEPTION_DETAIL,
-                                 l_error_hint = PG_EXCEPTION_HINT;
+      when others then
+         declare
+            ex TS.T_StackedDiagnostics;
+         begin
+            GET STACKED DIAGNOSTICS
+               ex.RETURNED_SQLSTATE    = RETURNED_SQLSTATE,  
+               ex.MESSAGE_TEXT         = MESSAGE_TEXT,
+               ex.PG_EXCEPTION_DETAIL  = PG_EXCEPTION_DETAIL,
+               ex.PG_EXCEPTION_HINT    = PG_EXCEPTION_HINT,
+               ex.PG_EXCEPTION_CONTEXT = PG_EXCEPTION_CONTEXT;   
 
-         p_req_id            := NULL;
-         p_itm_id            := NULL;
-         p_saved_files_count := NULL;
-         p_ret_code          := mi_0600_api.ret_fail;
-         p_ret_info          := concat_ws(': ', SQLERRM, nullif(l_error_hint, ''),
-                                          CASE WHEN l_ret_code = mi_0600_api.ret_fail THEN l_ret_info END);
+               p_ret_info := TS.WhenOthersError( 'MI_0600_Inbox.receive_archive', ex );
 
-         CALL mi_logger.error(
-            p_logger_name   => c_logger,
-            p_message_text  => p_ret_info,
-            p_inf_id        => p_inf_id,
-            p_req_id        => l_req_id,
-            p_itm_id        => l_itm_id,
-            p_details_text  => concat_ws(': ', SQLSTATE, nullif(l_error_detail, '')),
-            p_action_cd     => 'receive_archive'
-         );
-   END;
-   $$
+               p_req_id            := NULL;
+               p_itm_id            := NULL;
+               p_saved_files_count := NULL;
+               p_ret_code          := ret_fail;
+
+               CALL mi_logger.error(
+                  p_logger_name   => c_logger,
+                  p_message_text  => p_ret_info,
+                  p_inf_id        => p_inf_id,
+                  p_req_id        => l_req_id,
+                  p_itm_id        => l_itm_id,
+                  p_details_text  => concat_ws(': ', SQLSTATE, nullif(l_error_detail, '')),
+                  p_action_cd     => 'receive_archive'
+               );
+         end;
+END;
+$$
 ;
 
 COMMENT ON SCHEMA mi_0600_inbox_api IS 'MI-edo. Приём входящих ZIP для ВС 602, 604 и 612. 1.0.0 {$Id$}';

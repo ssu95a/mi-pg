@@ -12,8 +12,8 @@ CREATE TABLE IF NOT EXISTS xxi.mi_cache (
    CONSTRAINT ck_mi_cache__key CHECK (octet_length(cache_key) BETWEEN 1 AND 100),
    CONSTRAINT ck_mi_cache__val CHECK (octet_length(cache_val) <= 4000),
    CONSTRAINT ck_mi_cache__json CHECK (jsonb_typeof(cache_json) IN ('object', 'array'))
-) TABLESPACE users;
-
+) TABLESPACE users
+;
 COMMENT ON TABLE xxi.mi_cache IS 'MI-edo. Общий и сессионный кэш. $Id$';
 COMMENT ON COLUMN xxi.mi_cache.session_id IS 'Идентификатор сессии. * означает общий кэш.';
 COMMENT ON COLUMN xxi.mi_cache.cache_ns IS 'Пространство имён кэша.';
