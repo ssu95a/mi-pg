@@ -4,6 +4,7 @@ CREATE OR REPLACE PACKAGE mi_0600_inbox_api
    DECLARE
 
       c_Pkg_Name  CONSTANT VARCHAR(20) := 'mi_0600_inbox_api';
+      c_Version   CONSTANT VARCHAR(20) := '1.0.1';
       c_Logger    CONSTANT VARCHAR(20) := 'mi.0600';
 
       RET_OK      CONSTANT INTEGER := 0;
@@ -42,8 +43,6 @@ CREATE OR REPLACE PACKAGE mi_0600_inbox_api
       l_itm_id       numeric;
       l_ret_code     integer;
       l_ret_info     varchar;
-      l_error_detail text;
-      l_error_hint   text;
    BEGIN
       CALL mi_logger.enter_f(
          p_logger_name   => c_logger,
@@ -155,7 +154,7 @@ CREATE OR REPLACE PACKAGE mi_0600_inbox_api
                   p_inf_id        => p_inf_id,
                   p_req_id        => l_req_id,
                   p_itm_id        => l_itm_id,
-                  p_details_text  => concat_ws(': ', SQLSTATE, nullif(l_error_detail, '')),
+                  p_details_text  => concat_ws(': ', ex.returned_sqlstate, nullif(ex.pg_exception_detail, '')),
                   p_action_cd     => 'receive_archive'
                );
          end;
@@ -163,4 +162,4 @@ END;
 $$
 ;
 
-COMMENT ON SCHEMA mi_0600_inbox_api IS 'MI-edo. Приём входящих ZIP для ВС 602, 604 и 612. 1.0.0 {$Id$}';
+COMMENT ON SCHEMA mi_0600_inbox_api IS 'MI-edo. Приём входящих ZIP для ВС 602, 604 и 612. 1.0.1 {$Id$}';
