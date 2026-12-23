@@ -10,7 +10,7 @@ END;
 $$ 
 LANGUAGE plpgsql
 ;
-COMMENT ON FUNCTION mi_request_trg.tf_au_mi_req__set_dsend() IS 'Trigger function mi_request_trg.tf_au_mi_req__set_dsend. {$Id$}'
+COMMENT ON FUNCTION mi_request_trg.tf_au_mi_req__set_dsend() IS 'MI-edo. Установка времени отправки ZIP. v1.1.0, {$Id$}'
 ;
 -- Триггер на mi_req
 CREATE OR REPLACE TRIGGER t_au_mi_req__set_dsend
@@ -19,5 +19,5 @@ FOR EACH ROW
 WHEN (NEW.status_cd = 3)
 EXECUTE FUNCTION mi_request_trg.tf_au_mi_req__set_dsend()
 ;
-COMMENT ON TRIGGER t_au_mi_req__set_dsend ON xxi.mi_req IS 'Trigger t_au_mi_req__set_dsend on xxi.mi_req. {$Id$}'
+COMMENT ON TRIGGER t_au_mi_req__set_dsend ON xxi.mi_req IS 'MI-edo. Метка отправки ZIP при установке статуса SENT. v1.1.0, {$Id$}'
 ;
