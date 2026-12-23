@@ -4,7 +4,7 @@ CREATE OR REPLACE PACKAGE mi_0600_inbox_api
    DECLARE
 
       c_Pkg_Name  CONSTANT VARCHAR(20) := 'mi_0600_inbox_api';
-      c_Version   CONSTANT VARCHAR(20) := '1.0.1';
+      c_Version   CONSTANT VARCHAR(20) := '1.1.0';
       c_Logger    CONSTANT VARCHAR(20) := 'mi.0600';
 
       RET_OK      CONSTANT INTEGER := 0;
@@ -162,4 +162,4 @@ END;
 $$
 ;
 
-COMMENT ON SCHEMA mi_0600_inbox_api IS 'MI-edo. Приём входящих ZIP для ВС 602, 604 и 612. 1.0.1 {$Id$}';
+COMMENT ON SCHEMA mi_0600_inbox_api IS 'MI-edo. Приём входящих ZIP для ВС 602, 604 и 612. v1.2.0, {$Id$}';

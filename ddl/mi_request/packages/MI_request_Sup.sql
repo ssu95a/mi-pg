@@ -7,7 +7,7 @@ CREATE OR REPLACE PACKAGE mi_request_sup
          Пакет для ведения логики MI-edo
          Модуль: Универсальные сценарии запросов и ответов
       */
-      cVersion CONSTANT VARCHAR(100) := '$id: {1.0.1} {11.11.2026} Sukhotina$';
+      cVersion CONSTANT VARCHAR(100) := '1.1.0';
 
       RET_OK   CONSTANT INTEGER := 0;
       RET_FAIL CONSTANT INTEGER := -1;
@@ -238,6 +238,5 @@ CREATE OR REPLACE PACKAGE mi_request_sup
    $$
 
 ;
-
-COMMENT ON SCHEMA mi_request_sup IS
-'MI-edo. Универсальные сценарии запросов и ответов. $id: {1.0.1} {11.11.2026} Sukhotina$';
+COMMENT ON SCHEMA mi_request_sup IS 'MI-edo. Универсальные сценарии запросов и ответов. v1.1.0, {$Id}'
+;

@@ -36,7 +36,7 @@ CREATE FUNCTION __init__()
 AS
 $init$
 DECLARE
-    cVersion        constant varchar(100) := '$Id: {1.0.1} {06.10.2026} Sulimoff$';
+    cVersion        constant varchar(100) := '1.1.0';
 
     c_ok_code        constant varchar(50) := 'SUCCESS';
     c_error_code     constant varchar(50) := 'ERROR';
@@ -735,5 +735,5 @@ $function$
 -- end_Of_Package
 ;
 
-COMMENT ON SCHEMA MI_resultCtx IS 'Package MI_resultCtx {$Id$}'
+COMMENT ON SCHEMA MI_resultCtx IS 'MI-edo. API для работы с сообщениями и ошибками. v1.1.0, {$Id$}'
 ;

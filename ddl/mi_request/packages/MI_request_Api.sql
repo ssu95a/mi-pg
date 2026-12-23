@@ -9,7 +9,7 @@ DECLARE
    /*
       Общая логика request header для mi_req
    */
-   cVersion       CONSTANT varchar(100) := '$Id: {1.0.1} {06.10.2026} Sulimoff$';
+   cVersion       CONSTANT varchar(100) := '1.1.0';
    cLogger        CONSTANT varchar(20 ) := 'mi.req'; 
    cPkg_Name      CONSTANT varchar(20 ) := 'MI_Request_Api'; 
 
@@ -1229,5 +1229,5 @@ $procedure$
 /* end_Of_Package */
 ;
 
-COMMENT ON SCHEMA mi_request_api IS 'Package mi_request_api {$Id$}'
+COMMENT ON SCHEMA mi_request_api IS 'MI-api. API запросов. v1.1.0, {$Id$}'
 ;

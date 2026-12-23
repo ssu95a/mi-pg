@@ -8,7 +8,7 @@ declare
    /**
       Пакет для поддержки работы со СМЭВ 3
    */
-   cVersion CONSTANT VARCHAR( 100 ) := '$Id: {1.0.1} {06.10.2026} Sulimoff$';
+   cVersion CONSTANT VARCHAR( 100 ) := '1.1.0';
 
    ret_OK          Constant INTEGER := 0;
    ret_Fail        Constant INTEGER := -1;
@@ -158,5 +158,5 @@ $$
 -- end_Of_Packages
 ;
 
-COMMENT ON SCHEMA MI_utils IS 'Package MI_utils {$Id$}'
+COMMENT ON SCHEMA MI_utils IS 'MI-edo. инструментарий. v1.1.0, {$Id$}'
 ;

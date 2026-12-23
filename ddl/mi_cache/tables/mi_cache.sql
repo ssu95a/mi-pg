@@ -14,10 +14,17 @@ CREATE TABLE IF NOT EXISTS xxi.mi_cache (
    CONSTRAINT ck_mi_cache__json CHECK (jsonb_typeof(cache_json) IN ('object', 'array'))
 ) TABLESPACE users
 ;
-COMMENT ON TABLE xxi.mi_cache IS 'MI-edo. Общий и сессионный кэш. $Id$';
-COMMENT ON COLUMN xxi.mi_cache.session_id IS 'Идентификатор сессии. * означает общий кэш.';
-COMMENT ON COLUMN xxi.mi_cache.cache_ns IS 'Пространство имён кэша.';
-COMMENT ON COLUMN xxi.mi_cache.cache_key IS 'Ключ записи в пределах сессии и пространства имён.';
-COMMENT ON COLUMN xxi.mi_cache.cache_val IS 'Скалярное значение.';
-COMMENT ON COLUMN xxi.mi_cache.cache_json IS 'Структурированное значение в формате JSON.';
-COMMENT ON COLUMN xxi.mi_cache.dt_loaded IS 'Время последней записи значения.';
+COMMENT ON TABLE xxi.mi_cache IS 'MI-edo. Общий и сессионный кэш. v1.0.0, {$Id$}'
+;
+COMMENT ON COLUMN xxi.mi_cache.session_id IS 'Идентификатор сессии. * означает общий кэш.'
+;
+COMMENT ON COLUMN xxi.mi_cache.cache_ns IS 'Пространство имён кэша.'
+;
+COMMENT ON COLUMN xxi.mi_cache.cache_key IS 'Ключ записи в пределах сессии и пространства имён.'
+;
+COMMENT ON COLUMN xxi.mi_cache.cache_val IS 'Скалярное значение.'
+;
+COMMENT ON COLUMN xxi.mi_cache.cache_json IS 'Структурированное значение в формате JSON.'
+;
+COMMENT ON COLUMN xxi.mi_cache.dt_loaded IS 'Время последней записи значения.'
+;

@@ -25,3 +25,5 @@ ON xxi.mi_req
 FOR EACH ROW
 EXECUTE FUNCTION mi_request_trg.tf_bu_mi_req__clear_note()
 ;
+COMMENT ON TRIGGER t_bu_mi_req__clear_note ON xxi.mi_req IS 'Trigger t_bu_mi_req__clear_note on xxi.mi_req. {$Id$}'
+;

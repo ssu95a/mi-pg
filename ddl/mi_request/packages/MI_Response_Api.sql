@@ -9,7 +9,7 @@ DECLARE
    /*
       Общая логика response для mi_rsp/mi_req
    */
-   cVersion       CONSTANT varchar(100) := '$Id: {1.0.1} {06.10.2026} Sulimoff$';
+   cVersion       CONSTANT varchar(100) := '1.1.0';
    cLogger        CONSTANT varchar(20 ) := 'mi.rsp'; 
    cPkg_Name      CONSTANT varchar(20 ) := 'MI_Response_Api'; 
 
@@ -300,8 +300,7 @@ BEGIN
 END;
 $procedure$
 
-
 ; -- end_Of_Package
 
-COMMENT ON SCHEMA MI_Response_Api IS 'Package MI_Response_Api {$Id$}'
+COMMENT ON SCHEMA MI_Response_Api IS 'MI-edo. API async response. v1.1.0, {$Id$}'
 ;

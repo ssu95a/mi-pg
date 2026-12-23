@@ -5,7 +5,7 @@ AS
 $init$
 DECLARE
 
-   cVersion            CONSTANT varchar(100) := '1.0.1';
+   cVersion            CONSTANT varchar(100) := '1.1.0';
    cPkg_Name           CONSTANT varchar(20 ) := 'mi_mbus';
 
    cMultiBus_Gate      CONSTANT varchar(50 ) := 'r-xxl-gate';
@@ -1357,5 +1357,5 @@ $procedure$
 -- end_Of_Package
 ;
 
-COMMENT ON SCHEMA mi_mbus IS 'Package mi_mbus {$Id$}'
+COMMENT ON SCHEMA mi_mbus IS 'MI-edo. Пакет для работы с mi_mbus. v1.1.0, {$Id$}'
 ;

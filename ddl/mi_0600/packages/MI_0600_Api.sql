@@ -14,7 +14,7 @@ CREATE OR REPLACE PACKAGE mi_0600_api
          Пакет для ведения логики MI-edo
          Модуль: ЭДО с ФНС
       */
-      c_Version CONSTANT VARCHAR(100) := '$id: {1.1.0} {16.12.2026} Sulimoff$';
+      c_Version CONSTANT VARCHAR(100) := '1.2.0';
 
       RET_OK      CONSTANT INTEGER := 0;
       RET_FAIL    CONSTANT INTEGER := -1;
@@ -1146,5 +1146,5 @@ CREATE OR REPLACE PACKAGE mi_0600_api
    $$
 ;
 
-COMMENT ON SCHEMA mi_0600_api IS 'Package mi_0600_api {$Id$}'
+COMMENT ON SCHEMA mi_0600_api IS 'MI-edo. ВС: 601,602,603,604,611,612. v1.2.0, {$Id$}'
 ;

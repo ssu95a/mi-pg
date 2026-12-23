@@ -367,4 +367,4 @@ CREATE OR REPLACE PACKAGE mi_cache_api
    $$
 ;
 
-COMMENT ON SCHEMA mi_cache_api IS 'MI-edo. API общего и сессионного кэша. $Id$';
+COMMENT ON SCHEMA mi_cache_api IS 'MI-edo. API общего и сессионного кэша. v1.0.0, {$Id$}';

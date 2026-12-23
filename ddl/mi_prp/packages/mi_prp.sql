@@ -8,7 +8,7 @@ declare
    /*
       Пакет службы свойств
    */
-   cVersion CONSTANT VARCHAR( 100 ) := '$Id: {1.0.1} {06.10.2026} Sulimoff$';
+   cVersion CONSTANT VARCHAR( 100 ) := '1.1.1';
 
    ret_OK      Constant INTEGER := 0;
    ret_Fail    Constant INTEGER := -1;
@@ -225,5 +225,5 @@ $procedure$
 -- end_Of_Package
 ;
 
-COMMENT ON SCHEMA MI_prp IS 'Package MI_prp {$Id$}'
+COMMENT ON SCHEMA MI_prp IS 'MI-edo. Служба свойств. v1.1.1, {$Id$}'
 ;
