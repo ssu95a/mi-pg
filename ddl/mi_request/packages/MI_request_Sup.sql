@@ -238,5 +238,5 @@ CREATE OR REPLACE PACKAGE mi_request_sup
    $$
 
 ;
-COMMENT ON SCHEMA mi_request_sup IS 'MI-edo. Универсальные сценарии запросов и ответов. v1.1.0, {$Id}'
+COMMENT ON SCHEMA mi_request_sup IS 'MI-edo. Универсальные сценарии запросов и ответов. v1.1.0, {$Id$}'
 ;

@@ -7,4 +7,3 @@ CREATE UNIQUE INDEX IF NOT EXISTS ux_mi_req__0600_delivery
 COMMENT ON TABLE xxi.mi_req IS
    'MI-edo. Реестр запросов. Таблица единого реестра. v1.0.4, {$Id$}'
 ;
-

@@ -162,4 +162,4 @@ END;
 $$
 ;
 
-COMMENT ON SCHEMA mi_0600_inbox_api IS 'MI-edo. Приём входящих ZIP для ВС 602, 604 и 612. v1.2.0, {$Id$}';
+COMMENT ON SCHEMA mi_0600_inbox_api IS 'MI-edo. Приём входящих ZIP для ВС 602, 604 и 612. v1.1.0, {$Id$}';
