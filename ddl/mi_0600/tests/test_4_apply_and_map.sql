@@ -1,3 +1,4 @@
+\set ON_ERROR_STOP on
 BEGIN;
 DO $$
 DECLARE
@@ -16,6 +17,7 @@ DECLARE
    l_cres     text;
    l_tres     timestamptz;
    l_msg_out  uuid;
+   l_mapped   mi_item_result_api.item_result;
    -- Ошибочный сценарий
    l_req_id2  numeric;
    l_itm_id2  numeric;
@@ -47,6 +49,17 @@ BEGIN
      INTO l_req_uuid, l_itm_uuid
      FROM xxi.mi_req r JOIN xxi.mi_0600 h ON h.req_id = r.req_id
     WHERE r.req_id = l_req_id;
+
+   l_mapped := mi_0600_api.map_item_result(l_itm_id, '{"state":"invalid","errorCode":"E1"}'::jsonb);
+   IF l_mapped.ires_code IS DISTINCT FROM -1
+      OR l_mapped.cres_info IS DISTINCT FROM 'Ошибка обработки запроса [E1]'
+      OR EXISTS (
+         SELECT 1 FROM xxi.mi_0600 WHERE itm_id = l_itm_id
+           AND (ires_code IS NOT NULL OR cres_info IS NOT NULL OR tres_time IS NOT NULL)
+      )
+   THEN
+      RAISE EXCEPTION 'Маппер должен вернуть разобранный результат без изменения строки';
+   END IF;
 
    -- Успешный ответ: state=0
    l_payload := '{"state": 0, "message": "OK"}';

@@ -19,9 +19,13 @@ BEGIN
 END;
 $function$
 ;
+COMMENT ON FUNCTION mi_request_trg.tf_bu_mi_req__clear_note() IS 'MI-edo. Очистка прежнего служебного примечания при завершении запроса. v1.0.0, {$Id$}'
+;
 CREATE OR REPLACE TRIGGER t_bu_mi_req__clear_note
 BEFORE UPDATE OF status_cd
 ON xxi.mi_req
 FOR EACH ROW
 EXECUTE FUNCTION mi_request_trg.tf_bu_mi_req__clear_note()
+;
+COMMENT ON TRIGGER t_bu_mi_req__clear_note ON xxi.mi_req IS 'MI-edo. Очистка прежнего NOTE при переходе в DONE или ERROR. v1.0.0, {$Id$}'
 ;

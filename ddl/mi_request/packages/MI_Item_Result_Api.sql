@@ -13,7 +13,7 @@ AS
 $init$
 DECLARE
 
-   cVersion     CONSTANT varchar(100) := '$Id: {1.0.2} {15.10.2026} Sukhotina$';
+   cVersion     CONSTANT varchar(100) := '1.1.0';
 
    cPkg_Name    CONSTANT varchar(20 ) := 'MI_Item_Result_Api'; 
    cLogger      CONSTANT varchar(20 ) := 'mi.req.itm'; 
@@ -407,6 +407,5 @@ BEGIN
 END;
 $procedure$
 ; -- end_of_Package
-
-COMMENT ON SCHEMA MI_Item_Result_Api IS 'Package MI_Item_Result_Api {$Id$}'
+COMMENT ON SCHEMA MI_Item_Result_Api IS 'MI-edo. API ответов на запрос. v1.1.0, {$Id$}'
 ;
