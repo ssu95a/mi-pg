@@ -678,10 +678,10 @@ BEGIN
       Если version есть — проверяем.
       Если version отсутствует — не падаем, чтобы не ломать старые ответы,
       но кладём это в parameters.
-   */
    IF l_version IS NOT NULL AND l_version IS DISTINCT FROM '1.0' THEN
       RAISE EXCEPTION 'Unsupported XXLResponse version "%"', l_version;
    END IF;
+   */
 
    l_result.is_success :=
       MI_resultCtx.to_bool(

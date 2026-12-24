@@ -342,6 +342,7 @@ BEGIN
 
    CALL MI_logger.exit_f (
       p_logger_name  => cLogger,
+      p_function_name=> cAction_Name,
       p_message_text => 'send_request finished',
       p_inf_id       => r_request.inf_id,
       p_req_id       => p_req_id,
@@ -836,6 +837,7 @@ BEGIN
 
    CALL MI_logger.exit_f (
       p_logger_name  => cLogger,
+      p_function_name=> cAction_Name,
       p_message_text => 'send_Command finished',
       p_inf_id       => p_inf_id,
       p_req_id       => p_req_id,
@@ -1288,6 +1290,7 @@ BEGIN
 
    CALL MI_logger.exit_f (
       p_logger_name   => cLogger,
+      p_function_name => cAction_Name,
       p_message_text  => 'send_response finished',
       p_inf_id        => r_response.inf_id,
       p_req_id        => r_response.req_id,

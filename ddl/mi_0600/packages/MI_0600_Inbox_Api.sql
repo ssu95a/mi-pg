@@ -4,7 +4,7 @@ CREATE OR REPLACE PACKAGE mi_0600_inbox_api
    DECLARE
 
       c_Pkg_Name  CONSTANT VARCHAR(20) := 'mi_0600_inbox_api';
-      c_Version   CONSTANT VARCHAR(20) := '1.1.0';
+      c_Version   CONSTANT VARCHAR(20) := '1.1.1';
       c_Logger    CONSTANT VARCHAR(20) := 'mi.0600';
 
       RET_OK      CONSTANT INTEGER := 0;
@@ -18,8 +18,9 @@ CREATE OR REPLACE PACKAGE mi_0600_inbox_api
 
    /*
       Регистрирует исходный ZIP и метаданные в транзакции вызывающей стороны.
-      Счётчик хранит число файловых записей ZIP, список хранит уникальные
-      базовые имена. При повторе возвращает сохранённые ID и счётчик.
+
+      Счётчик хранит число файловых записей ZIP, список хранит уникальные базовые имена. 
+      При повторе возвращает сохранённые ID и счётчик.
    */
    CREATE PROCEDURE receive_archive(
       IN  p_inf_id            numeric,
@@ -35,7 +36,9 @@ CREATE OR REPLACE PACKAGE mi_0600_inbox_api
       OUT p_saved_files_count numeric,
       OUT p_ret_code          integer,
       OUT p_ret_info          varchar
-   ) AS $$
+   ) 
+   AS 
+   $procedure$
       #package
       #import mi_0600_api
    DECLARE
@@ -44,7 +47,8 @@ CREATE OR REPLACE PACKAGE mi_0600_inbox_api
       l_ret_code     integer;
       l_ret_info     varchar;
    BEGIN
-      CALL mi_logger.enter_f(
+
+      CALL mi_logger.enter_f (
          p_logger_name   => c_logger,
          p_function_name => 'receive_archive',
          p_message_text  => format('inf_id=%s, zip=%s, size=%s, files=%s',
@@ -91,6 +95,7 @@ CREATE OR REPLACE PACKAGE mi_0600_inbox_api
          p_ret_info              => l_ret_info,
          p_original_request_uuid => p_original_req_uuid,
          p_message_uuid          => p_message_uuid,
+         p_ctaxreq_id            => null::varchar,
          p_icreate_type          => 0
       );
 
@@ -159,7 +164,9 @@ CREATE OR REPLACE PACKAGE mi_0600_inbox_api
                );
          end;
 END;
-$$
-;
+$procedure$
 
-COMMENT ON SCHEMA mi_0600_inbox_api IS 'MI-edo. Приём входящих ZIP для ВС 602, 604 и 612. v1.1.0, {$Id$}';
+; -- end_Of_Package
+
+COMMENT ON SCHEMA mi_0600_inbox_api IS 'MI-edo. Приём входящих ZIP для ВС 602, 604 и 612. v1.1.1, {$Id$}'
+;

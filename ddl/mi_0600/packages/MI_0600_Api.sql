@@ -14,7 +14,7 @@ CREATE OR REPLACE PACKAGE mi_0600_api
          Пакет для ведения логики MI-edo
          Модуль: ЭДО с ФНС
       */
-      c_Version CONSTANT VARCHAR(100) := '1.2.0';
+      c_Version CONSTANT VARCHAR(100) := '1.3.0';
 
       RET_OK      CONSTANT INTEGER := 0;
       RET_FAIL    CONSTANT INTEGER := -1;
@@ -33,7 +33,7 @@ CREATE OR REPLACE PACKAGE mi_0600_api
       c_Schedule_Lock_Key CONSTANT text := 'REFRESH';
 
       -- Кэш недельного шаблона для send_pending
-      g_sched_cache    jsonb     := NULL;
+      g_sched_cache    jsonb       := NULL;
       g_sched_cache_at timestamptz := NULL;
 
    BEGIN
@@ -41,12 +41,16 @@ CREATE OR REPLACE PACKAGE mi_0600_api
    END;
    $$
 
-   CREATE FUNCTION get_version() RETURNS VARCHAR AS $$
+   /* */
+   CREATE FUNCTION get_version() RETURNS 
+      VARCHAR 
+   AS $function$
       #package
    BEGIN
       RETURN c_Version;
    END;
-   $$
+   $function$
+
 
    /* Ищет только завершённую регистрацию входящего архива по ключу доставки. */
    CREATE PROCEDURE find_incoming_request(
@@ -54,10 +58,13 @@ CREATE OR REPLACE PACKAGE mi_0600_api
       IN  p_delivery_uuid uuid,
       OUT p_req_id        numeric,
       OUT p_itm_id        numeric
-   ) AS $$
+   ) 
+   AS 
+   $function$
       #package
       #private
    BEGIN
+
       SELECT r.req_id, a.itm_id
         INTO p_req_id, p_itm_id
         FROM xxi.mi_req r
@@ -65,10 +72,12 @@ CREATE OR REPLACE PACKAGE mi_0600_api
        WHERE r.inf_id = p_inf_id
          AND r.inf_id IN (602, 604, 612)
          AND coalesce(r.original_request_uuid, r.message_uuid) = p_delivery_uuid;
-   END;
-   $$
 
-   -- Создание запроса в mi_req (вызывается из Java)
+   END;
+   $function$
+
+
+   /* Создание запроса в mi_req (вызывается из Java) */
    CREATE PROCEDURE create_request(
       IN  p_inf_id                numeric,
       IN  p_czip_name             varchar,
@@ -86,7 +95,7 @@ CREATE OR REPLACE PACKAGE mi_0600_api
       IN  p_icreate_type          integer DEFAULT 0
    )
    AS
-   $$
+   $procedure$
       #package
    DECLARE
       c_action_name CONSTANT varchar(100) := c_Pkg_Name || '.create_Request';
@@ -208,6 +217,7 @@ CREATE OR REPLACE PACKAGE mi_0600_api
             END IF;
 
             p_ret_info := 'MI_0600_CREATE_FAILED: ' || SQLERRM;
+
             CALL mi_logger.error(
                p_logger_name  => c_Logger,
                p_message_text => 'Ошибка в create_request',
@@ -215,19 +225,25 @@ CREATE OR REPLACE PACKAGE mi_0600_api
                p_inf_id       => p_inf_id
             );
       END;
-
+      
       CALL mi_logger.exit_f(
          p_logger_name  => c_Logger,
-         p_message_text => format('ret_code=%s, req_id=%s, itm_id=%s, info=%s',
-                                  p_ret_code, p_req_id, p_itm_id, p_ret_info),
+         p_function_name=> c_action_Name,
+         p_message_text => format('ret_code=%s, req_id=%s, itm_id=%s, info=%s', p_ret_code, p_req_id, p_itm_id, p_ret_info),
          p_inf_id       => p_inf_id
       );
+      
    END;
-   $$
+   $procedure$
 
-   -- Получение даты постановки файла в очередь на обработку в ФНС по его имени
-   CREATE FUNCTION get_fns_file_inqueue_date(p_file_name varchar)
-      RETURNS date AS $$
+
+   /* Получение даты постановки файла в очередь на обработку в ФНС по его имени */
+   CREATE FUNCTION get_fns_file_inqueue_date(
+         p_file_name varchar
+   )
+      RETURNS date 
+   AS 
+   $function$
       #package
    DECLARE
       v_dsend_stamp date := NULL;
@@ -240,16 +256,18 @@ CREATE OR REPLACE PACKAGE mi_0600_api
       );
 
       IF p_file_name IS NULL OR btrim(p_file_name) = '' THEN
+         /*
          CALL mi_logger.exit_f(
             p_logger_name  => c_Logger,
             p_message_text => 'p_file_name is null or empty',
             p_inf_id       => NULL
          );
+         */
          RETURN NULL;
       END IF;
 
       -- ЗАГЛУШКА: текущая системная дата
-      --v_dsend_stamp := date_trunc('day', clock_timestamp());
+      -- v_dsend_stamp := date_trunc('day', clock_timestamp());
 
       SELECT MAX(date_trunc('day', h.dsend_stamp))
          INTO v_dsend_stamp
@@ -259,15 +277,17 @@ CREATE OR REPLACE PACKAGE mi_0600_api
 
       CALL mi_logger.exit_f(
          p_logger_name   => c_Logger,
+         p_function_name => 'get_fns_file_inqueue_date',
          p_message_text  => 'v_dsend_stamp = ' || coalesce(v_dsend_stamp::text, '<NULL>'),
          p_inf_id        => NULL
       );
 
       RETURN v_dsend_stamp;
    END;
-   $$
+   $function$
 
-   -- Приём результата по элементу
+
+   /* Приём результата по элементу */
    CREATE PROCEDURE apply_item_result(
       IN  p_request_uuid    uuid,
       IN  p_message_uuid    uuid,
@@ -280,9 +300,12 @@ CREATE OR REPLACE PACKAGE mi_0600_api
       IN  p_payload_text    text,
       OUT p_ret_code        integer,
       OUT p_ret_info        varchar
-   ) AS $$
+   ) 
+   AS 
+   $procedure$
       #package
    BEGIN
+
       CALL mi_logger.enter_f(
          p_logger_name   => c_Logger,
          p_function_name => 'apply_item_result',
@@ -308,15 +331,23 @@ CREATE OR REPLACE PACKAGE mi_0600_api
 
       CALL mi_logger.exit_f(
          p_logger_name   => c_Logger,
+         p_function_name => 'apply_item_result',
          p_message_text  => format('ret_code=%s, ret_info=%s', p_ret_code, p_ret_info),
          p_inf_id        => NULL
       );
-   END;
-   $$
 
-   -- Разбор payload ответа по элементу
-   CREATE FUNCTION map_item_result(p_itm_id numeric, p_payload jsonb)
-      RETURNS MI_Item_Result_Api.Item_Result AS $$
+   END;
+   $procedure$
+
+
+   /* Разбор payload ответа по элементу */
+   CREATE FUNCTION map_Item_Result ( 
+      p_itm_id  numeric, 
+      p_payload jsonb
+   )
+      RETURNS MI_Item_Result_Api.Item_Result 
+   AS 
+   $function$
       #package
    DECLARE
       l_state   numeric;
@@ -324,6 +355,7 @@ CREATE OR REPLACE PACKAGE mi_0600_api
       l_error   text;
       l_res     MI_Item_Result_Api.Item_Result;
    BEGIN
+
       CALL mi_logger.enter_f(
          p_logger_name   => c_Logger,
          p_function_name => 'map_item_result',
@@ -332,10 +364,10 @@ CREATE OR REPLACE PACKAGE mi_0600_api
       );
 
       BEGIN
-         l_state := (p_payload ->> 'state')::numeric;
+         l_state := (p_payload ->> 'status_cd')::numeric;
       EXCEPTION
          WHEN invalid_text_representation OR numeric_value_out_of_range THEN
-            l_state := NULL;
+              l_state := NULL;
       END;
 
       IF jsonb_typeof(p_payload -> 'message') IN ('string', 'number', 'boolean')
@@ -355,25 +387,30 @@ CREATE OR REPLACE PACKAGE mi_0600_api
          l_res.cres_info := l_message;
       ELSE
          l_res.ires_code := RET_FAIL;
-         l_res.cres_info := coalesce(l_message, 'Ошибка обработки запроса')
-                            || coalesce(' [' || l_error || ']', '');
+         l_res.cres_info := coalesce(l_message, 'Ошибка обработки запроса') || coalesce(' [' || l_error || ']', '');
       END IF;
 
       -- Сохраняет результат общий MI_Item_Result_Api.
       RETURN l_res;
-   END;
-   $$
 
+   END;
+   $function$
+
+
+   /* */
    CREATE PROCEDURE send_request(
       IN  p_req_id   numeric,
       OUT p_ret_code integer,
       OUT p_ret_info varchar
-   ) AS $$
+   ) 
+   AS 
+   $procedure$
       #package
    DECLARE
       l_result  mi_resultctx.exec_result;
       l_status  numeric;
    BEGIN
+
       CALL mi_logger.enter_f(
          p_logger_name   => c_Logger,
          p_function_name => 'send_request',
@@ -434,14 +471,17 @@ CREATE OR REPLACE PACKAGE mi_0600_api
                p_inf_id        => NULL
             );
       END;
-
-      CALL mi_logger.exit_f(
+      
+      CALL mi_logger.exit_f (
          p_logger_name   => c_Logger,
+         p_function_name => 'send_request',
          p_message_text  => format('ret_code=%s, info=%s', p_ret_code, p_ret_info),
          p_inf_id        => NULL
       );
+      
    END;
-   $$
+   $procedure$
+
 
    CREATE PROCEDURE send_response(
       IN  p_rsp_id   numeric,
@@ -497,8 +537,8 @@ CREATE OR REPLACE PACKAGE mi_0600_api
             p_ret_info := coalesce(l_result.result_info, 'Ошибка отправки');
          END IF;
 
-         --p_ret_code := RET_OK;
-         --p_ret_info := 'Отправка ответа имитирована (вызов mi_mbus.send_response закомментирован для теста)';
+         -- p_ret_code := RET_OK;
+         -- p_ret_info := 'Отправка ответа имитирована (вызов mi_mbus.send_response закомментирован для теста)';
 
       EXCEPTION
          WHEN OTHERS THEN
@@ -510,12 +550,13 @@ CREATE OR REPLACE PACKAGE mi_0600_api
                p_inf_id        => NULL
             );
       END;
-
+      /*
       CALL mi_logger.exit_f(
          p_logger_name   => c_Logger,
          p_message_text  => format('ret_code=%s, info=%s', p_ret_code, p_ret_info),
          p_inf_id        => NULL
       );
+      */
    END;
    $$
 
@@ -558,13 +599,13 @@ CREATE OR REPLACE PACKAGE mi_0600_api
 
       g_sched_cache    := l_value::jsonb;
       g_sched_cache_at := l_updated_at;
-
+      /*
       CALL mi_logger.exit_f(
          p_logger_name   => c_Logger,
          p_message_text  => 'Расписание прочитано, длина ' || length(l_value),
          p_inf_id        => NULL
       );
-
+      */
       RETURN g_sched_cache;
 
    EXCEPTION
@@ -678,12 +719,13 @@ CREATE OR REPLACE PACKAGE mi_0600_api
                p_inf_id        => NULL
             );
       END;
-
+      /*
       CALL mi_logger.exit_f(
          p_logger_name   => c_Logger,
          p_message_text  => format('ret_code=%s, info=%s', p_ret_code, p_ret_info),
          p_inf_id        => NULL
       );
+      */
    END;
    $$
 
@@ -899,12 +941,13 @@ CREATE OR REPLACE PACKAGE mi_0600_api
                p_inf_id        => NULL
             );
       END;
-
+      /*
       CALL mi_logger.exit_f(
          p_logger_name   => c_Logger,
          p_message_text  => format('ret_code=%s, info=%s', p_ret_code, p_ret_info),
          p_inf_id        => NULL
       );
+      */
    END;
    $$
 
@@ -1054,10 +1097,12 @@ CREATE OR REPLACE PACKAGE mi_0600_api
 
       CALL mi_logger.exit_f(
          p_logger_name   => c_Logger,
+         p_function_name => 'get_schedule_config',
          p_message_text  => format('ret_code=%s, use_schedule=%s, is_workday=%s, resolved_date=%s, info=%s',
                                    p_ret_code, p_use_schedule, p_is_workday, p_resolved_date, p_ret_info),
          p_inf_id        => NULL
       );
+
    END;
    $$
 
@@ -1081,8 +1126,18 @@ CREATE OR REPLACE PACKAGE mi_0600_api
       OUT p_inf_id    numeric,
       OUT p_czip_name varchar,
       OUT p_bzip_data bytea
-   ) AS $$
+   )
+   AS 
+      $procedure$
    BEGIN
+
+      CALL mi_logger.enter_f (
+         p_logger_name   => c_Logger,
+         p_function_name => 'take_Zip',
+         p_message_text  => 'Выдача одного входящего ZIP',
+         p_inf_id        => NULL
+      );
+
       WITH next_zip AS (
          SELECT a.itm_id, r.inf_id
            FROM xxi.mi_0600 a
@@ -1100,8 +1155,17 @@ CREATE OR REPLACE PACKAGE mi_0600_api
        WHERE a.itm_id = n.itm_id
       RETURNING a.itm_id, n.inf_id, a.czip_name, a.bzip_data
            INTO p_itm_id, p_inf_id, p_czip_name, p_bzip_data;
+
+      CALL mi_logger.exit_f(
+         p_logger_name   => c_Logger,
+         p_function_name => 'take_Zip',
+         p_message_text  => 'Zip_Name=' || p_czip_name,
+         p_inf_id        => p_inf_id,
+         p_itm_id        => p_itm_id
+      );
+
    END;
-   $$
+   $procedure$
 
    -- Подтверждает успешную обработку ZIP в транзакции take_Zip.
    CREATE PROCEDURE complete_Zip (
@@ -1109,19 +1173,38 @@ CREATE OR REPLACE PACKAGE mi_0600_api
       OUT p_processed_at timestamptz
    ) AS $$
    BEGIN
+
+      CALL mi_logger.enter_f (
+         p_logger_name   => c_Logger,
+         p_function_name => 'complete_Zip',
+         p_message_text  => 'Подтверждение ZIP',
+         p_itm_id        => p_itm_id
+      );
+
       UPDATE xxi.mi_0600 a
          SET processed_at = clock_timestamp()
        WHERE a.itm_id = p_itm_id
          AND a.taken_at IS NOT NULL
          AND a.processed_at IS NULL
-      RETURNING a.processed_at INTO p_processed_at;
+   RETURNING 
+             a.processed_at INTO p_processed_at;
 
       IF NOT FOUND THEN
+
          SELECT a.processed_at
            INTO p_processed_at
            FROM xxi.mi_0600 a
-          WHERE a.itm_id = p_itm_id;
+          WHERE 
+                a.itm_id = p_itm_id;
       END IF;
+
+      CALL mi_logger.exit_f(
+         p_logger_name   => c_Logger,
+         p_function_name => 'take_Zip',
+         p_message_text  => 'processed_at=' || processed_at,
+         p_itm_id        => p_itm_id
+      );
+
    END;
    $$
 
@@ -1129,6 +1212,7 @@ CREATE OR REPLACE PACKAGE mi_0600_api
    CREATE PROCEDURE on_request_sent(p_req_id numeric) AS $$
       #package
    BEGIN
+
       UPDATE xxi.mi_0600
          SET dsend_stamp = clock_timestamp()
        WHERE req_id = p_req_id
@@ -1144,7 +1228,57 @@ CREATE OR REPLACE PACKAGE mi_0600_api
       END IF;
    END;
    $$
+
+
+CREATE PROCEDURE take_zip_with_itm_id( 
+    IN p_inf_id numeric, 
+   OUT p_itm_id numeric, 
+   OUT p_czip_name character varying, 
+   OUT p_bzip_data bytea
+)
+  LANGUAGE 
+   plpgsql
+AS 
+$procedure$
+   #package
+BEGIN
+
+      CALL mi_logger.enter_f (
+         p_logger_name   => c_Logger,
+         p_function_name => 'take_zip_with_itm_id',
+         p_message_text  => 'Выдача одного входящего ZIP',
+         p_inf_id        => p_inf_id
+      );
+
+      WITH next_zip AS (
+         SELECT a.itm_id, r.inf_id
+           FROM xxi.mi_0600 a
+           JOIN xxi.mi_req r ON r.req_id = a.req_id
+          WHERE r.inf_id = p_inf_id
+            AND a.taken_at IS NULL
+            AND octet_length(a.bzip_data) > 0
+          ORDER BY a.created_at, a.itm_id
+          LIMIT 1
+          FOR UPDATE OF a SKIP LOCKED
+      )
+
+      UPDATE xxi.mi_0600 a
+         SET taken_at = clock_timestamp()
+        FROM next_zip n
+       WHERE a.itm_id = n.itm_id
+      RETURNING a.itm_id, a.czip_name, a.bzip_data
+           INTO p_itm_id, p_czip_name, p_bzip_data;
+
+      CALL mi_logger.exit_f(
+         p_logger_name   => c_Logger,
+         p_function_name => 'take_zip_with_itm_id',
+         p_message_text  => 'Zip_Name=' || p_czip_name,
+         p_itm_id        => p_itm_id
+      );
+
+END;
+$procedure$
 ;
 
-COMMENT ON SCHEMA mi_0600_api IS 'MI-edo. ВС: 601,602,603,604,611,612. v1.2.0, {$Id$}'
+COMMENT ON SCHEMA mi_0600_api IS 'MI-edo. ВС: 601,602,603,604,611,612. v1.3.0, {$Id$}'
 ;

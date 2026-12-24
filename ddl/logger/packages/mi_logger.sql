@@ -5,7 +5,7 @@ AS
 $init$
 DECLARE
 
-   cVersion CONSTANT varchar(100) := '$Id: {1.0.1} {05.10.2026} Sulimoff$';
+   cVersion CONSTANT varchar(100) := '$Id: {1.1.0} {05.10.2026} Sulimoff$';
 
    cMode_Off        CONSTANT numeric := 0;
    cMode_Raise_Only CONSTANT numeric := 1;
@@ -665,9 +665,11 @@ BEGIN
 END;
 $procedure$
 
+
 /* выход из ф-ции */
 CREATE PROCEDURE exit_f(
    in p_logger_name    varchar,
+   in p_function_name  varchar,
    in p_message_text   varchar default null,
    in p_inf_id         numeric default null,
    in p_req_id         numeric default null,
@@ -685,6 +687,7 @@ $procedure$
 BEGIN
    CALL mi_logger.debug(
       p_logger_name   => p_logger_name,
+      p_object_name   => p_function_name,
       p_message_text  => p_message_text,
       p_inf_id        => p_inf_id,
       p_req_id        => p_req_id,
