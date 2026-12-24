@@ -1256,6 +1256,7 @@ BEGIN
            FROM xxi.mi_0600 a
            JOIN xxi.mi_req r ON r.req_id = a.req_id
           WHERE r.inf_id = p_inf_id
+            AND r.inf_id IN (602, 604, 612)
             AND a.taken_at IS NULL
             AND octet_length(a.bzip_data) > 0
           ORDER BY a.created_at, a.itm_id
