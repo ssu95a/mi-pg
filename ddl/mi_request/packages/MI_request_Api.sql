@@ -864,7 +864,15 @@ BEGIN
    IF FOUND THEN
       p_res_Code := ret_OK;
 
-      CALL MI_logger.info( cLogger, 'Request reset to initial state', l_inf_id, p_req_id, l_note_text, cAction_Name, NULL::varchar, cPkg_Name  );
+      CALL MI_logger.info(
+         p_logger_name  => cLogger,
+         p_message_text => 'Request reset to initial state',
+         p_inf_id       => l_inf_id,
+         p_req_id       => p_req_id,
+         p_details_text => l_note_text,
+         p_action_cd    => cAction_Name,
+         p_object_name  => cPkg_Name
+      );
 
       RETURN;
    END IF;
@@ -889,7 +897,15 @@ BEGIN
       p_res_Info := 'Не удалось выполнить reset. Текущий статус: ' || coalesce(l_prev_status_cd::varchar, '<NULL>');
    END IF;
 
-   CALL MI_logger.info( cLogger, 'reset rejected', l_inf_id, p_req_id,  p_res_Info, cAction_Name, NULL::varchar, cPkg_Name  );
+   CALL MI_logger.info(
+      p_logger_name  => cLogger,
+      p_message_text => 'reset rejected',
+      p_inf_id       => l_inf_id,
+      p_req_id       => p_req_id,
+      p_details_text => p_res_Info,
+      p_action_cd    => cAction_Name,
+      p_object_name  => cPkg_Name
+   );
 
 EXCEPTION
    WHEN OTHERS THEN
@@ -903,11 +919,14 @@ EXCEPTION
             ex.PG_EXCEPTION_HINT    = PG_EXCEPTION_HINT,
             ex.PG_EXCEPTION_CONTEXT = PG_EXCEPTION_CONTEXT;   
       
-            CALL MI_logger.error ( 
-                 cLogger, 
-                 cAction_Name || ' failed',
-                 l_inf_id, p_req_id, 
-                 TS.WhenOthersError( cPkg_Name || '.' || cAction_Name, ex ), 'exception', NULL::varchar, cPkg_Name 
+            CALL MI_logger.error(
+               p_logger_name  => cLogger,
+               p_message_text => cAction_Name || ' failed',
+               p_inf_id       => l_inf_id,
+               p_req_id       => p_req_id,
+               p_details_text => TS.WhenOthersError(cPkg_Name || '.' || cAction_Name, ex),
+               p_action_cd    => 'exception',
+               p_object_name  => cPkg_Name
             );
 
       END; 
@@ -1011,7 +1030,14 @@ BEGIN
       p_res_Info := 'Удалено запросов: ' || l_deleted_count::varchar || '.';
    END IF;
 
-   CALL MI_logger.info( cLogger, 'delete_By_Marker completed', NULL::numeric, NULL::numeric, p_res_Info, cAction_Name, 'marker_id=' || p_marker_id::varchar, cPkg_Name );
+   CALL MI_logger.info(
+      p_logger_name   => cLogger,
+      p_message_text  => 'delete_By_Marker completed',
+      p_details_text  => p_res_Info,
+      p_action_cd     => cAction_Name,
+      p_context_value => 'marker_id=' || p_marker_id::varchar,
+      p_object_name   => cPkg_Name
+   );
 
 EXCEPTION
    WHEN OTHERS THEN
@@ -1025,12 +1051,12 @@ EXCEPTION
             ex.PG_EXCEPTION_HINT    = PG_EXCEPTION_HINT,
             ex.PG_EXCEPTION_CONTEXT = PG_EXCEPTION_CONTEXT;   
       
-            CALL MI_logger.error ( 
-                 cLogger, 
-                 cAction_Name || ' failed',
-                 null::numeric, 
-                 null::numeric, 
-                 TS.WhenOthersError( cPkg_Name || '.' || cAction_Name, ex ), 'exception', NULL::varchar, cPkg_Name 
+            CALL MI_logger.error(
+               p_logger_name  => cLogger,
+               p_message_text => cAction_Name || ' failed',
+               p_details_text => TS.WhenOthersError(cPkg_Name || '.' || cAction_Name, ex),
+               p_action_cd    => 'exception',
+               p_object_name  => cPkg_Name
             );
 
       END; 

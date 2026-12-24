@@ -49,6 +49,8 @@ CREATE PROCEDURE parse_Json_Payload (
 AS 
 $procedure$
    #package
+DECLARE
+   cFunc CONSTANT varchar := cPkg_Name || '.parse_Json_Payload';
 BEGIN
    p_payload_json := p_payload_text::jsonb;
    p_ret_Code     := ret_Ok;
