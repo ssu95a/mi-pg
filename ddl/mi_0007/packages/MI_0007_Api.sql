@@ -200,8 +200,8 @@ DECLARE
 BEGIN
 
    l_person_id := mi_person_Api.get_Or_Create(
-      p_inf_id      => 74::numeric,
-      p_json_person => p_json_person
+      p_inf_id   => 74::numeric,
+      p_person_j => p_json_person
    );
 
    l_req_id := mi_0007_Api.create_Request( );
