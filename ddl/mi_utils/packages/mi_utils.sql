@@ -54,6 +54,7 @@ $function$
 
 /* 
    Блокировка процесса обработки данных, для других сессий
+   lock_handle возвращается только при успешном получении блокировки.
 */
 CREATE PROCEDURE lock_Proc (
    in  lockname          VARCHAR,
@@ -68,28 +69,30 @@ $procedure$
    #package
 declare
    l_lock_Status INTEGER;
+   l_lock_Handle VARCHAR;
 begin
 
    -- sm_logger.enter_f( 'lock_Proc', 'lockname=' || lockname || ', release_on_commit = ' || p_release_on_commit::varchar || ', lock_timeOut =  ' || lock_timeOut  );
 
    ret_Code := -1;
 
-   call DBMS_LOCK.ALLOCATE_UNIQUE_AUTONOMOUS( $1, $6 );
+   CALL DBMS_LOCK.ALLOCATE_UNIQUE_AUTONOMOUS(lockname, l_lock_Handle);
 
    l_lock_status := DBMS_LOCK.REQUEST (
-      $6,
+      l_lock_Handle,
       6,
-      $3,
-      $2
+      locktimeOut,
+      release_On_Commit
    );
 
    IF l_lock_status IN ( 0, 4 ) THEN
-      $4 := RET_OK;
+      ret_code := RET_OK;
+      lock_handle := l_lock_Handle;
    ELSIF l_lock_status = 1 THEN
-      $4 := 1;
-      $5 := 'В данный момент идет обработка из другой сессии.';
+      ret_code := 1;
+      ret_info := 'В данный момент идет обработка из другой сессии.';
    ELSE
-      $5 := 'Error in call DBMS_LOCK.Request. error num = ' || l_lock_status || ' (' || 
+      ret_info := 'Error in call DBMS_LOCK.Request. error num = ' || l_lock_status || ' (' ||
       CASE l_lock_status
          WHEN 0 THEN 'Success'
          WHEN 1 THEN 'Timeout'
