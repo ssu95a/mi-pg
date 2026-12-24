@@ -197,6 +197,17 @@ BEGIN
       RETURN;
    end if;
 
+   IF p_item_table = to_regclass('xxi.mi_0600') THEN
+      -- to_Sent блокирует заголовок перед обновлением элемента триггером.
+      PERFORM 1
+        FROM xxi.mi_req r
+        JOIN xxi.mi_0600 i ON i.req_id = r.req_id
+       WHERE r.external_uuid = p_request_uuid
+         AND i.external_uuid = p_item_uuid
+         AND r.inf_id IN (601, 603, 611)
+       FOR UPDATE OF r;
+   END IF;
+
    EXECUTE format(
       $sql$
       SELECT i.itm_id,

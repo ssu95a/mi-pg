@@ -437,7 +437,13 @@ CREATE OR REPLACE PACKAGE mi_0600_api
             RETURN;
          END IF;
 
-         IF l_status IN (2, 3) THEN
+         IF l_status = 2 THEN
+            p_ret_code := RET_OK;
+            p_ret_info := 'Запрос в обработке, отправка ещё не подтверждена (status_cd=2)';
+            RETURN;
+         END IF;
+
+         IF l_status = 3 THEN
             p_ret_code := RET_OK;
             p_ret_info := 'Запрос уже отправлен (status_cd=' || l_status || ')';
             RETURN;

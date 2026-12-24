@@ -480,6 +480,20 @@ RETURNING OLD.inf_id,
          p_object_name   => cPkg_Name
       );
 
+      IF l_inf_id IN (601, 603, 611) THEN
+         -- Переход в SENT уже проставил DSEND_STAMP через триггер.
+         UPDATE xxi.mi_req r
+            SET status_cd = cStatus_done
+          WHERE r.req_id = p_req_id
+            AND r.status_cd = cStatus_sent
+            AND EXISTS (
+                  SELECT 1
+                    FROM xxi.mi_0600 i
+                   WHERE i.req_id = r.req_id
+                     AND i.message_uuid IS NOT NULL
+                );
+      END IF;
+
       RETURN;
 
    end if;   
