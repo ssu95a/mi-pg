@@ -242,6 +242,7 @@ CREATE OR REPLACE PACKAGE mi_0025_api
 
        CALL mi_logger.exit_f(
            p_logger_name   => cPkg_Name,
+           p_function_name => 'create_item',
            p_message_text  => 'ret_code=' || p_ret_code || ', itm_id=' || p_itm_id,
            p_inf_id        => c_Inf_Id
        );
@@ -411,6 +412,7 @@ CREATE OR REPLACE PACKAGE mi_0025_api
    
       CALL mi_logger.exit_f(
          p_logger_name   => cPkg_Name,
+         p_function_name => 'update_req_status',
          p_message_text  => 'ret_code=' || p_ret_code || ', info=' || p_ret_info,
          p_inf_id        => c_Inf_Id
       );

@@ -332,6 +332,7 @@ CREATE OR REPLACE PACKAGE mi_0202_api
 
       CALL mi_logger.exit_f(
          p_logger_name   => c_Logger,
+         p_function_name => 'create_item',
          p_message_text  => format('ret_code=%s, itm_id=%s, info=%s', p_ret_code, p_itm_id, p_ret_info),
          p_inf_id        => c_Inf_Id
       );
@@ -461,6 +462,7 @@ CREATE OR REPLACE PACKAGE mi_0202_api
 
       CALL mi_logger.exit_f(
          p_logger_name   => c_Logger,
+         p_function_name => 'apply_request',
          p_message_text  => format('ret_code=%s, req_id=%s, itm_id=%s, info=%s',
                                    p_ret_code, p_req_id, p_itm_id, p_ret_info),
          p_inf_id        => c_Inf_Id

@@ -227,6 +227,7 @@ CREATE OR REPLACE PACKAGE mi_request_sup
 
       CALL mi_logger.exit_f(
          p_logger_name   => c_Logger,
+         p_function_name => 'apply_Request',
          p_message_text  => 'ret_code=' || p_ret_code || ', info=' || coalesce(p_ret_info, 'null'),
          p_inf_id        => p_inf_id,
          p_req_id        => l_req_id,

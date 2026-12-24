@@ -387,7 +387,13 @@ BEGIN
 
    IF l_row_count <> 1 THEN
       p_ret_info := 'item outcome was not applied, table=' || p_item_table || ', row_count=' || l_row_count;
-      call MI_logger.exit_f( cLogger, p_ret_info, p_req_id =>l_req_Id, p_itm_id => l_itm_Id );
+      CALL MI_logger.exit_f(
+         p_logger_name   => cLogger,
+         p_function_name => cPkg_Name || '.apply_Item_Result',
+         p_message_text  => p_ret_info,
+         p_req_id        => l_req_Id,
+         p_itm_id        => l_itm_Id
+      );
       RETURN;
    END IF;
 
@@ -402,7 +408,13 @@ BEGIN
    --p_ret_info := 'applied';
    p_ret_info := 'applied' || '; req_id=' || l_req_Id || '; request_completed_row_count=' || l_row_Count;
 
-   call MI_logger.exit_f( cLogger, p_ret_info, p_req_id =>l_req_Id, p_itm_id => l_itm_Id );
+   CALL MI_logger.exit_f(
+      p_logger_name   => cLogger,
+      p_function_name => cPkg_Name || '.apply_Item_Result',
+      p_message_text  => p_ret_info,
+      p_req_id        => l_req_Id,
+      p_itm_id        => l_itm_Id
+   );
 
 END;
 $procedure$

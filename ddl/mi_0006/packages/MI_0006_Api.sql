@@ -330,6 +330,7 @@ CREATE OR REPLACE PACKAGE mi_0006_api
 
       CALL mi_logger.exit_f(
          p_logger_name   => c_Logger,
+         p_function_name => c_Action_Name,
          p_message_text  => format('ret_code=%s, info=%s', p_ret_code, p_ret_info),
          p_inf_id        => c_Inf_Id,
          p_req_id        => p_req_id

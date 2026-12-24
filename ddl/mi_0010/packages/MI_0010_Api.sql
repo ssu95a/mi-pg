@@ -556,7 +556,7 @@ begin
 
    END IF;
 
-   CALL MI_logger.exit_f( p_logger_name=>cLogger, p_message_text=>cFunc, p_details_text=>'p_ret_code = ' || coalesce( p_ret_code::text, 'null' ) || ', p_ret_info = ' || coalesce( p_ret_info, 'null' ) );
+   CALL MI_logger.exit_f( p_logger_name=>cLogger, p_function_name => cFunc, p_message_text=>cFunc, p_details_text=>'p_ret_code = ' || coalesce( p_ret_code::text, 'null' ) || ', p_ret_info = ' || coalesce( p_ret_info, 'null' ) );
 
 END;
 $procedure$

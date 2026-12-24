@@ -174,6 +174,7 @@ CREATE OR REPLACE PACKAGE mi_0062_api
 
       CALL mi_logger.exit_f(
          p_logger_name   => c_Logger,
+         p_function_name => 'create_items',
          p_message_text  => format('ret_code=%s, req_id=%s, items=%s', p_ret_code, p_req_id, p_items_created),
          p_inf_id        => c_Inf_Id
       );
@@ -230,6 +231,7 @@ CREATE OR REPLACE PACKAGE mi_0062_api
 
       CALL mi_logger.exit_f(
          p_logger_name   => c_Logger,
+         p_function_name => 'submit_request',
          p_message_text  => format('ret_code=%s, info=%s', p_ret_code, p_ret_info),
          p_inf_id        => c_Inf_Id
       );
@@ -278,6 +280,7 @@ CREATE OR REPLACE PACKAGE mi_0062_api
 
       CALL mi_logger.exit_f(
          p_logger_name   => c_Logger,
+         p_function_name => 'apply_item_result',
          p_message_text  => format('ret_code=%s, ret_info=%s', p_ret_code, p_ret_info),
          p_inf_id        => c_Inf_Id
       );
@@ -346,6 +349,7 @@ CREATE OR REPLACE PACKAGE mi_0062_api
 
       CALL mi_logger.exit_f(
          p_logger_name   => c_Logger,
+         p_function_name => 'map_item_result',
          p_message_text  => format('iRes_Code=%s, cRes_info=%s', l_res.iRes_Code, l_res.cRes_info),
          p_inf_id        => c_Inf_Id
       );
@@ -568,6 +572,7 @@ CREATE OR REPLACE PACKAGE mi_0062_api
 
          CALL mi_logger.exit_f(
             p_logger_name   => c_Logger,
+            p_function_name => 'create_And_Send',
             p_message_text  => format('create_items failed: %s', coalesce(l_create_ri, 'unknown')),
             p_inf_id        => c_Inf_Id
          );
@@ -602,6 +607,7 @@ CREATE OR REPLACE PACKAGE mi_0062_api
 
       CALL mi_logger.exit_f(
          p_logger_name   => c_Logger,
+         p_function_name => 'create_And_Send',
          p_message_text  => format('ret_code=%s, req_id=%s, items=%s',
                                    p_ret_code, p_req_id, p_items_created),
          p_inf_id        => c_Inf_Id,

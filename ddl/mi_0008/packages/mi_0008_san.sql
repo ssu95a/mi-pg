@@ -668,6 +668,7 @@ BEGIN
 
       CALL MI_logger.exit_f(
          p_logger_name  => cLogger,
+         p_function_name => cAction_Name,
          p_message_text => l_info,
          p_inf_id       => p_inf_id,
          p_object_id    => p_lsr_id
@@ -694,6 +695,7 @@ BEGIN
 
    CALL MI_logger.exit_f(
       p_logger_name  => cLogger,
+      p_function_name => cAction_Name,
       p_message_text => l_info,
       p_inf_id       => p_inf_id,
       p_object_id    => p_lsr_id
@@ -1037,6 +1039,7 @@ BEGIN
 
       CALL MI_logger.exit_f (
          p_logger_name  => cLogger,
+         p_function_name => cAction_Name,
          p_message_text => l_info,
          p_inf_id       => p_inf_id,
          p_object_id    => p_lsr_id
@@ -1070,6 +1073,7 @@ BEGIN
 
    CALL MI_logger.exit_f (
       p_logger_name  => cLogger,
+      p_function_name => cAction_Name,
       p_message_text => l_info,
       p_inf_id       => p_inf_id,
       p_object_id    => p_lsr_id

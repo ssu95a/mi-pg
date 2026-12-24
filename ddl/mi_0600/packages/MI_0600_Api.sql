@@ -1159,7 +1159,7 @@ CREATE OR REPLACE PACKAGE mi_0600_api
       CALL mi_logger.exit_f(
          p_logger_name   => c_Logger,
          p_function_name => 'take_Zip',
-         p_message_text  => 'Zip_Name=' || p_czip_name,
+         p_message_text  => 'Zip_Name=' || coalesce(p_czip_name, '<NULL>'),
          p_inf_id        => p_inf_id,
          p_itm_id        => p_itm_id
       );
@@ -1200,8 +1200,8 @@ CREATE OR REPLACE PACKAGE mi_0600_api
 
       CALL mi_logger.exit_f(
          p_logger_name   => c_Logger,
-         p_function_name => 'take_Zip',
-         p_message_text  => 'processed_at=' || processed_at,
+         p_function_name => 'complete_Zip',
+         p_message_text  => 'processed_at=' || coalesce(p_processed_at::text, '<NULL>'),
          p_itm_id        => p_itm_id
       );
 
@@ -1272,7 +1272,8 @@ BEGIN
       CALL mi_logger.exit_f(
          p_logger_name   => c_Logger,
          p_function_name => 'take_zip_with_itm_id',
-         p_message_text  => 'Zip_Name=' || p_czip_name,
+         p_message_text  => 'Zip_Name=' || coalesce(p_czip_name, '<NULL>'),
+         p_inf_id        => p_inf_id,
          p_itm_id        => p_itm_id
       );
 

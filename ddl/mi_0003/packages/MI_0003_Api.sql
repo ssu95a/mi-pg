@@ -103,6 +103,7 @@ CREATE OR REPLACE PACKAGE mi_0003_Api
    
       CALL mi_logger.exit_f(
          p_logger_name   => cPkg_Name,
+         p_function_name => 'create_item',
          p_message_text  => 'itm_id = ' || l_itm_id,
          p_inf_id        => p_inf_id
       );
@@ -191,6 +192,7 @@ CREATE OR REPLACE PACKAGE mi_0003_Api
          );
          CALL mi_logger.exit_f(
             p_logger_name   => cPkg_Name,
+            p_function_name => 'check_4_prepare',
             p_message_text  => 'create = FALSE, reason: ' || p_result_info,
             p_inf_id        => CASE p_cus_type WHEN 2 THEN c_Inf_Id_UL ELSE c_Inf_Id_IP END
          );
@@ -266,6 +268,7 @@ CREATE OR REPLACE PACKAGE mi_0003_Api
    
       CALL mi_logger.exit_f(
          p_logger_name   => cPkg_Name,
+         p_function_name => 'check_4_prepare',
          p_message_text  => format('create = %s, ids4remove = %s, reason: %s',
                                    p_create, array_length(p_ids4remove, 1), COALESCE(p_result_info, 'OK')),
          p_inf_id        => CASE p_cus_type WHEN 2 THEN c_Inf_Id_UL ELSE c_Inf_Id_IP END
@@ -351,6 +354,7 @@ CREATE OR REPLACE PACKAGE mi_0003_Api
    
       CALL mi_logger.exit_f(
          p_logger_name   => cPkg_Name,
+         p_function_name => 'create_personal_item',
          p_message_text  => format('res_code=%s, itm_id=%s', p_res_code, p_itm_id),
          p_inf_id        => l_inf_id
       );
@@ -839,6 +843,7 @@ CREATE OR REPLACE PACKAGE mi_0003_Api
    
       CALL mi_logger.exit_f(
          p_logger_name   => cPkg_Name,
+         p_function_name => 'apply_item_result',
          p_message_text  => 'ret_code=' || p_ret_code || ', ret_info=' || COALESCE(p_ret_info, 'OK'),
          p_inf_id        => NULL
       );

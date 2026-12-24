@@ -185,6 +185,7 @@ CREATE OR REPLACE PACKAGE mi_0023_Api
    
       CALL mi_logger.exit_f(
          p_logger_name   => c_Logger_Name,
+         p_function_name => 'apply_request',
          p_message_text  => 'ret = ' || CASE p_ret_code WHEN 0 THEN 'OK' ELSE 'FAIL' END || ', ' || p_ret_info,
          p_inf_id        => c_Inf_Id
       );
@@ -764,6 +765,7 @@ CREATE OR REPLACE PACKAGE mi_0023_Api
   
       CALL mi_logger.exit_f(
          p_logger_name   => c_Logger_Name,
+         p_function_name => 'sync_With_Cus',
          p_message_text  => 'ret = ' || CASE ret_code WHEN 0 THEN 'OK' WHEN -1 THEN 'FAIL' WHEN 3 THEN 'LOCK' ELSE ret_code::TEXT END || ', ' || result_info,
          p_inf_id        => c_Inf_Id
       );
@@ -924,6 +926,7 @@ CREATE OR REPLACE PACKAGE mi_0023_Api
   
       CALL mi_logger.exit_f(
          p_logger_name   => c_Logger_Name,
+         p_function_name => 'before_Load',
          p_message_text  => 'ret = ' || CASE l_ret WHEN 0 THEN 'OK' WHEN -1 THEN 'FAIL' WHEN 3 THEN 'LOCK' ELSE l_ret::TEXT END,
          p_inf_id        => c_Inf_Id
       );
@@ -979,6 +982,7 @@ CREATE OR REPLACE PACKAGE mi_0023_Api
   
       CALL mi_logger.exit_f(
          p_logger_name   => c_Logger_Name,
+         p_function_name => 'abort_Load',
          p_message_text  => 'ret = OK',
          p_inf_id        => c_Inf_Id
       );
@@ -1191,6 +1195,7 @@ CREATE OR REPLACE PACKAGE mi_0023_Api
   
       CALL mi_logger.exit_f(
          p_logger_name   => c_Logger_Name,
+         p_function_name => 'after_Load',
          p_message_text  => 'ret = ' || CASE p_ret_code WHEN 0 THEN 'OK' WHEN -1 THEN 'FAIL' ELSE p_ret_code::TEXT END,
          p_inf_id        => c_Inf_Id
       );

@@ -127,6 +127,7 @@ CREATE OR REPLACE PACKAGE mi_0111_Api
    
       CALL mi_logger.exit_f(
          p_logger_name   => c_Pkg_Name,
+         p_function_name => 'create_item',
          p_message_text  => 'itm_id = ' || l_itm_id,
          p_inf_id        => c_Inf_Id
       );
@@ -195,6 +196,7 @@ CREATE OR REPLACE PACKAGE mi_0111_Api
          p_create := FALSE;
          CALL mi_logger.exit_f(
             p_logger_name   => c_Pkg_Name,
+            p_function_name => 'check_4_prepare',
             p_message_text  => 'create = FALSE, reason: ' || p_result_info,
             p_inf_id        => c_Inf_Id
          );
@@ -225,6 +227,7 @@ CREATE OR REPLACE PACKAGE mi_0111_Api
             p_create := FALSE;
             CALL mi_logger.exit_f(
                p_logger_name   => c_Pkg_Name,
+               p_function_name => 'check_4_prepare',
                p_message_text  => 'create = FALSE, reason: ' || p_result_info,
                p_inf_id        => c_Inf_Id
             );
@@ -329,6 +332,7 @@ CREATE OR REPLACE PACKAGE mi_0111_Api
 
       CALL mi_logger.exit_f(
          p_logger_name   => c_Pkg_Name,
+         p_function_name => 'check_4_prepare',
          p_message_text  => 'create = ' || p_create || ', ids4remove = ' || array_length(p_ids4remove, 1) || ', reason: ' || COALESCE(p_result_info, 'OK'),
          p_inf_id        => c_Inf_Id
       );
@@ -448,6 +452,7 @@ CREATE OR REPLACE PACKAGE mi_0111_Api
    
       CALL mi_logger.exit_f(
          p_logger_name   => c_Pkg_Name,
+         p_function_name => 'create_personal_request',
          p_message_text  => 'ret_code = ' || p_res_code || ', req_id = ' || p_req_id || ', itm_id = ' || p_itm_id,
          p_inf_id        => c_Inf_Id
       );
@@ -498,6 +503,7 @@ CREATE OR REPLACE PACKAGE mi_0111_Api
          );
          CALL mi_logger.exit_f(
             p_logger_name   => c_Pkg_Name,
+            p_function_name => 'auto_prepare',
             p_message_text  => 'auto_prepare: ' || p_ret_info,
             p_inf_id        => c_Inf_Id
          );
@@ -612,6 +618,7 @@ CREATE OR REPLACE PACKAGE mi_0111_Api
    
       CALL mi_logger.exit_f(
          p_logger_name   => c_Pkg_Name,
+         p_function_name => 'auto_prepare',
          p_message_text  => 'auto_prepare завершён успешно',
          p_inf_id        => c_Inf_Id
       );
@@ -712,6 +719,7 @@ CREATE OR REPLACE PACKAGE mi_0111_Api
    
       CALL mi_logger.exit_f(
          p_logger_name   => c_Pkg_Name,
+         p_function_name => 'map_item_result',
          p_message_text  => 'iRes_Code = ' || COALESCE(l_res.iRes_Code::TEXT, 'NULL') || ', cRes_info = ' || COALESCE(l_res.cRes_info, 'NULL'),
          p_inf_id        => c_Inf_Id
       );
@@ -785,6 +793,7 @@ CREATE OR REPLACE PACKAGE mi_0111_Api
 
       CALL mi_logger.exit_f(
          p_logger_name   => c_Pkg_Name,
+         p_function_name => 'apply_item_result',
          p_message_text  => 'ret_code = ' || p_ret_code || ', ret_info = ' || COALESCE(p_ret_info, 'OK'),
          p_inf_id        => c_Inf_Id
       );

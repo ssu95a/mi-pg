@@ -1843,6 +1843,7 @@ BEGIN
 
       CALL MI_logger.exit_f(
          p_logger_name  => cLogger,
+         p_function_name => c_Action_Name,
          p_message_text => p_cres_info,
          p_inf_id       => c_Inf_Id
       );
@@ -1873,6 +1874,7 @@ BEGIN
 
       CALL MI_logger.exit_f(
          p_logger_name  => cLogger,
+         p_function_name => c_Action_Name,
          p_message_text => p_cres_info,
          p_inf_id       => c_Inf_Id
       );
@@ -1926,6 +1928,7 @@ BEGIN
 
       CALL MI_logger.exit_f(
          p_logger_name  => cLogger,
+         p_function_name => c_Action_Name,
          p_message_text => p_cres_info,
          p_inf_id       => c_Inf_Id
       );
@@ -2087,6 +2090,7 @@ BEGIN
 
    CALL MI_logger.exit_f(
       p_logger_name  => cLogger,
+      p_function_name => c_Action_Name,
       p_message_text => p_cres_info,
       p_inf_id       => c_Inf_Id,
       p_req_id       => p_req_id,
