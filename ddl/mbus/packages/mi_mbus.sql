@@ -140,8 +140,11 @@ BEGIN
 
    EXCEPTION
       WHEN NO_DATA_FOUND THEN
-           CALL MI_resultCtx.raise_failed( p_result_code => c_err_Not_Found, p_result_info => 'Request not found in xxi.mi_req', 
-                                           p_parameters  => jsonb_build_object( 'req_id', p_req_id,'call_uuid', l_call_uuid ));
+         CALL MI_resultCtx.raise_fail(
+            p_result_code => c_err_Not_Found,
+            p_result_info => 'Request not found in xxi.mi_req',
+            p_parameters  => jsonb_build_object('req_id', p_req_id, 'call_uuid', l_call_uuid)
+         );
    END;
 
    -- Повторный send не ошибка, если контейнер уже в маршруте.
