@@ -124,9 +124,6 @@ CREATE OR REPLACE PACKAGE mi_request_sup
          )
          USING l_itm_id, l_req_id, p_payload_text;
 
-         p_req_id := l_req_id;
-         p_itm_id := l_itm_id;
-
          -- Формирование ответа при необходимости
          IF coalesce(p_send_response, false) THEN
 
@@ -155,10 +152,11 @@ CREATE OR REPLACE PACKAGE mi_request_sup
                                coalesce(l_res_info, 'unknown error');
             END IF;
 
-            p_rsp_id := l_rsp_id;
-
          END IF;
 
+         p_req_id   := l_req_id;
+         p_itm_id   := l_itm_id;
+         p_rsp_id   := l_rsp_id;
          p_ret_code := RET_OK;
 
       EXCEPTION
