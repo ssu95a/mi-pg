@@ -27,6 +27,7 @@ CREATE OR REPLACE PACKAGE mi_0600_api
       -- Свойства MI_prp
       c_Sched_Key     CONSTANT VARCHAR(50) := 'MI_0600.SCHEDULE';
       c_Sched_Upd_Key CONSTANT VARCHAR(50) := 'MI_0600.SCHEDULE_UPDATED_AT';
+      c_Use_Schedule_Default CONSTANT VARCHAR(1) := '1';
 
       c_Schedule_Cache_Ns CONSTANT text := 'MI_0600.SCHEDULE';
       c_Schedule_Lock_Ns  CONSTANT text := 'MI_0600.SCHEDULE.LOCK';
@@ -764,7 +765,7 @@ CREATE OR REPLACE PACKAGE mi_0600_api
 
       BEGIN
          -- Чтение настройки использования календаря
-         l_use_sched    := MI_prp.get_Wsp_Property(600, 'USE_SCHEDULE', '0');
+         l_use_sched    := MI_prp.get_Wsp_Property(600, 'USE_SCHEDULE', c_Use_Schedule_Default);
          l_use_calendar := mi_utils.to_bool(l_use_sched);
 
          CALL mi_logger.info(
@@ -962,7 +963,7 @@ CREATE OR REPLACE PACKAGE mi_0600_api
       l_begin    time;
       l_end      time;
    BEGIN
-      l_use := CASE WHEN mi_utils.to_bool(mi_prp.get_wsp_property(600, 'USE_SCHEDULE', '1'))
+      l_use := CASE WHEN mi_utils.to_bool(mi_prp.get_wsp_property(600, 'USE_SCHEDULE', c_Use_Schedule_Default))
                     THEN 1 ELSE 0 END;
       IF l_use = 1 THEN
          l_currency := mi_prp.get_wsp_property(600, 'CURRENCY', NULL);
